@@ -9,7 +9,7 @@ Autenticador 2FA de codi obert. Codis d'un sol ús en finestra emergent, finestr
 ## Descripció
 (Enganxeu-ho com a text pla: traieu les marques **. Marques esmentades: cinc com a màxim, segons les PMF de correu brossa de Chrome.)
 
-Popout Authenticator mostra els codis d'un sol ús de l'autenticació en dos factors (2FA) directament al navegador: a la finestra emergent de la barra d'eines, en una finestra a part o al tauler lateral. Genera codis TOTP i HOTP estàndard, és de codi obert (MIT), no té límit de comptes i no necessita registre ni servidor.
+Popout Authenticator mostra els codis d'un sol ús de l'autenticació en dos factors (2FA) directament al navegador: a la finestra emergent de la barra d'eines, en una finestra separada o al tauler lateral. Genera codis TOTP i HOTP estàndard, és de codi obert (MIT), no té límit de comptes i no necessita registre ni servidor.
 
 **Si veniu d'un altre autenticador**
 - Importeu el fitxer de còpia de seguretat de l'extensió Authenticator (authenticator.cc), incloses les còpies protegides amb contrasenya.
@@ -18,7 +18,7 @@ Popout Authenticator mostra els codis d'un sol ús de l'autenticació en dos fac
 - Obriu amb la seva contrasenya les còpies de seguretat protegides d'algunes aplicacions. Per a les aplicacions amb còpies xifrades que no es poden obrir aquí, primer exporteu una còpia en text pla des d'aquella aplicació.
 
 **Obriu-lo on el necessiteu**
-- Feu servir la finestra emergent de la barra d'eines, una finestra a part o el tauler lateral (barra lateral a Firefox).
+- Feu servir la finestra emergent de la barra d'eines, una finestra separada o el tauler lateral (barra lateral a Firefox).
 - Cerqueu per camp o amb diverses paraules, ordeneu de l'A a la Z i feu servir grups, comptes importants, icones i una vista compacta per mantenir endreçades les llistes llargues.
 - Vegeu quin compte correspon al lloc web on sou i empleneu-ne el codi amb un clic, amb el botó dret o amb una drecera de teclat. Feu clic amb el botó dret a qualsevol lloc d'una pàgina per copiar el codi d'aquell lloc web.
 - Les dreceres globals copien els codis dels tres primers comptes importants, fins i tot amb el navegador en segon pla (Chrome, Edge, Whale).
@@ -43,7 +43,7 @@ Popout Authenticator mostra els codis d'un sol ús de l'autenticació en dos fac
 - Còpies de seguretat xifrades, i exportació a text otpauth, CXF i codis QR.
 - Sincronització entre els vostres dispositius mitjançant la sincronització del navegador (Chrome, Edge, Firefox), xifrada quan el bloqueig amb contrasenya està activat.
 - Instantànies de recuperació, una paperera de 30 dies i un historial de canvis dels comptes.
-- La comprovació del rellotge us avisa quan l'hora de l'ordinador faria fallar els codis.
+- La comprovació de l'hora us avisa quan l'hora de l'ordinador faria fallar els codis.
 
 **Compartiu un codi, no la clau secreta**
 - Envieu un enllaç que només mostra els codis dels propers 5 a 60 minuts, amb una contrasenya opcional. L'enllaç mai no conté la clau secreta.

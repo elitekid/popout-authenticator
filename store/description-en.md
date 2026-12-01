@@ -43,7 +43,7 @@ Popout Authenticator shows your two-factor (2FA) one-time codes right in your br
 - Encrypted backups, plus exports to otpauth text, CXF, and QR codes.
 - Sync between your devices through your browser's own sync (Chrome, Edge, Firefox), encrypted when the password lock is on.
 - Recovery snapshots, a 30-day trash, and an account change history.
-- Clock check warns you when your computer's time would make codes fail.
+- Time check warns you when your computer's time would make codes fail.
 
 **Share a code, not the secret**
 - Send a link that shows only the codes for the next 5 to 60 minutes, with an optional password. The link never contains the secret.

@@ -43,7 +43,7 @@ Popout Authenticator hiển thị mã dùng một lần cho xác thực hai yế
 - Bản sao lưu mã hóa, cùng khả năng xuất ra văn bản otpauth, CXF và mã QR.
 - Đồng bộ giữa các thiết bị qua tính năng đồng bộ của chính trình duyệt (Chrome, Edge, Firefox), được mã hóa khi bật khóa bằng mật khẩu.
 - Ảnh chụp khôi phục, thùng rác 30 ngày và lịch sử thay đổi của từng tài khoản.
-- Kiểm tra đồng hồ cảnh báo khi giờ trên máy tính sẽ khiến mã không dùng được.
+- Kiểm tra thời gian cảnh báo khi giờ trên máy tính sẽ khiến mã không dùng được.
 
 **Chia sẻ mã, không chia sẻ khóa bí mật**
 - Gửi liên kết chỉ hiển thị mã trong 5 đến 60 phút tới, có thể kèm mật khẩu. Liên kết không bao giờ chứa khóa bí mật.

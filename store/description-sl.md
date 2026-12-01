@@ -43,7 +43,7 @@ Popout Authenticator prikazuje vaše enkratne kode za dvostopenjsko preverjanje 
 - Šifrirane varnostne kopije ter izvoz v besedilo otpauth, CXF in kode QR.
 - Sinhronizacija med napravami prek lastne sinhronizacije brskalnika (Chrome, Edge, Firefox), šifrirana, ko je vklopljen zaklep z geslom.
 - Posnetki za obnovitev, koš s 30-dnevnim hranjenjem in zgodovina sprememb računov.
-- Preverjanje ure vas opozori, ko bi čas računalnika povzročil, da kode ne delujejo.
+- Preverjanje časa vas opozori, ko bi čas računalnika povzročil, da kode ne delujejo.
 
 **Delite kodo, ne skrivnega ključa**
 - Pošljite povezavo, ki prikazuje samo kode za naslednjih 5 do 60 minut, po želji z geslom. Povezava nikoli ne vsebuje skrivnega ključa.

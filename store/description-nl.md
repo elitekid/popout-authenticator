@@ -43,7 +43,7 @@ Popout Authenticator toont je eenmalige codes voor tweestapsverificatie (2FA) di
 - Versleutelde back-ups en export naar otpauth-tekst, CXF en QR-codes.
 - Synchroniseer tussen je apparaten via de synchronisatie van je browser (Chrome, Edge, Firefox), versleuteld als de wachtwoordvergrendeling aan staat.
 - Herstelmomentopnamen, een prullenbak voor 30 dagen en een wijzigingsgeschiedenis per account.
-- De klokcontrole waarschuwt je als de tijd van je computer ervoor zou zorgen dat codes niet werken.
+- De tijdcontrole waarschuwt je als de tijd van je computer ervoor zou zorgen dat codes niet werken.
 
 **Deel een code, niet het geheim**
 - Stuur een link die alleen de codes van de komende 5 tot 60 minuten toont, optioneel met wachtwoord. De link bevat nooit de geheime sleutel.

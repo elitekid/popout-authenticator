@@ -43,7 +43,7 @@ Popout Authenticator wyświetla jednorazowe kody uwierzytelniania dwuskładnikow
 - Zaszyfrowane kopie zapasowe oraz eksport do tekstu otpauth, CXF i kodów QR.
 - Synchronizacja między urządzeniami przez synchronizację przeglądarki (Chrome, Edge, Firefox), szyfrowana przy włączonej blokadzie hasłem.
 - Migawki do odzyskiwania, kosz na 30 dni i historia zmian każdego konta.
-- Sprawdzanie zegara ostrzega, gdy czas komputera sprawiłby, że kody nie zadziałają.
+- Sprawdzanie czasu ostrzega, gdy czas komputera sprawiłby, że kody nie zadziałają.
 
 **Udostępnij kod, nie sekret**
 - Wyślij link, który pokazuje tylko kody na najbliższe 5–60 minut, opcjonalnie z hasłem. Link nigdy nie zawiera klucza tajnego.

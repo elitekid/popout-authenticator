@@ -43,7 +43,7 @@ Popout Authenticator affiche vos codes à usage unique d’authentification à d
 - Sauvegardes chiffrées et export en texte otpauth, CXF et codes QR.
 - Synchronisation entre vos appareils grâce à la synchronisation du navigateur (Chrome, Edge, Firefox), chiffrée quand le verrou par mot de passe est activé.
 - Instantanés de récupération, corbeille de 30 jours et historique des modifications de chaque compte.
-- La vérification de l’horloge prévient quand l’heure de l’ordinateur ferait échouer les codes.
+- La vérification de l’heure prévient quand l’heure de l’ordinateur ferait échouer les codes.
 
 **Partagez un code, pas le secret**
 - Envoyez un lien qui n’affiche que les codes des 5 à 60 prochaines minutes, avec un mot de passe facultatif. Le lien ne contient jamais la clé secrète.

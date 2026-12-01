@@ -43,7 +43,7 @@ Popout Authenticator rāda jūsu divfaktoru (2FA) vienreizējos kodus tieši pā
 - Šifrētas rezerves kopijas, kā arī eksports uz otpauth tekstu, CXF un QR kodiem.
 - Sinhronizācija starp jūsu ierīcēm, izmantojot paša pārlūka sinhronizāciju (Chrome, Edge, Firefox), šifrēta, ja ieslēgta paroles bloķēšana.
 - Atkopšanas momentuzņēmumi, 30 dienu atkritne un kontu izmaiņu vēsture.
-- Pulksteņa pārbaude brīdina, ja datora laika dēļ kodi nedarbotos.
+- Laika pārbaude brīdina, ja datora laika dēļ kodi nedarbotos.
 
 **Kopīgojiet kodu, nevis slepeno atslēgu**
 - Nosūtiet saiti, kas rāda tikai nākamo 5–60 minūšu kodus, pēc izvēles ar paroli. Saitē nekad nav slepenās atslēgas.

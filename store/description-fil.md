@@ -43,7 +43,7 @@ Ipinapakita ng Popout Authenticator ang iyong mga two-factor (2FA) one-time code
 - Mga naka-encrypt na backup, pati pag-export sa otpauth text, CXF, at QR code.
 - Mag-sync sa pagitan ng iyong mga device sa pamamagitan ng sariling sync ng iyong browser (Chrome, Edge, Firefox), naka-encrypt kapag naka-on ang password lock.
 - Mga recovery snapshot, 30 araw na trash, at history ng pagbabago ng account.
-- Binabalaan ka ng pagsuri ng orasan kapag maaaring pumalya ang mga code dahil sa oras ng iyong computer.
+- Binabalaan ka ng pagsuri ng oras kapag maaaring pumalya ang mga code dahil sa oras ng iyong computer.
 
 **Ibahagi ang code, hindi ang secret key**
 - Magpadala ng link na nagpapakita lang ng mga code para sa susunod na 5 hanggang 60 minuto, may opsyonal na password. Hindi kailanman naglalaman ng secret key ang link.

@@ -43,7 +43,7 @@ Popout Authenticator menampilkan kode sekali pakai autentikasi dua faktor (2FA) 
 - Cadangan terenkripsi, serta ekspor ke teks otpauth, CXF, dan kode QR.
 - Sinkronkan antarperangkat melalui sinkronisasi browser Anda sendiri (Chrome, Edge, Firefox), terenkripsi saat kunci kata sandi aktif.
 - Snapshot pemulihan, Sampah 30 hari, dan riwayat perubahan per akun.
-- Pemeriksaan jam memperingatkan Anda saat waktu komputer akan membuat kode gagal.
+- Pemeriksaan waktu memperingatkan Anda saat waktu komputer akan membuat kode gagal.
 
 **Bagikan kode, bukan rahasianya**
 - Kirim tautan yang hanya menampilkan kode untuk 5 hingga 60 menit ke depan, dengan kata sandi opsional. Tautan tidak pernah berisi kunci rahasia.

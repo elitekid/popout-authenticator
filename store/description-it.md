@@ -43,7 +43,7 @@ Popout Authenticator mostra i codici monouso per l'autenticazione a due fattori 
 - Backup crittografati ed esportazione in testo otpauth, CXF e codici QR.
 - Sincronizzazione tra i tuoi dispositivi tramite la sincronizzazione del browser (Chrome, Edge, Firefox), crittografata quando il blocco con password è attivo.
 - Istantanee di ripristino, un cestino di 30 giorni e la cronologia delle modifiche di ogni account.
-- Il controllo dell'orologio ti avvisa quando l'ora del computer farebbe fallire i codici.
+- Il controllo dell'ora ti avvisa quando l'ora del computer farebbe fallire i codici.
 
 **Condividi un codice, non il segreto**
 - Invia un link che mostra solo i codici dei prossimi 5-60 minuti, con password facoltativa. Il link non contiene mai la chiave segreta.

@@ -43,7 +43,7 @@ Popout Authenticator muestra sus códigos de un solo uso de autenticación en do
 - Copias de seguridad cifradas y exportación a texto otpauth, CXF y códigos QR.
 - Sincronización entre sus dispositivos mediante la sincronización del propio navegador (Chrome, Edge, Firefox), cifrada cuando el bloqueo por contraseña está activado.
 - Instantáneas de recuperación, una papelera de 30 días y un historial de cambios de cada cuenta.
-- La comprobación del reloj avisa cuando la hora del equipo haría fallar los códigos.
+- La comprobación de la hora avisa cuando la hora del equipo haría fallar los códigos.
 
 **Comparta un código, no la clave**
 - Envíe un enlace que muestra solo los códigos de los próximos 5 a 60 minutos, con contraseña opcional. El enlace nunca contiene la clave secreta.

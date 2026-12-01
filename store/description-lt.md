@@ -43,7 +43,7 @@ Popout Authenticator rodo jūsų dviejų veiksnių autentifikavimo (2FA) vienkar
 - Šifruotos atsarginės kopijos, taip pat eksportas į otpauth tekstą, CXF ir QR kodus.
 - Sinchronizavimas tarp jūsų įrenginių per pačios naršyklės sinchronizavimą (Chrome, Edge, Firefox), šifruotas, kai įjungtas slaptažodžio užraktas.
 - Atkūrimo momentinės kopijos, 30 dienų šiukšliadėžė ir paskyrų pakeitimų istorija.
-- Laikrodžio tikrinimas įspėja, kai dėl kompiuterio laiko kodai neveiktų.
+- Laiko tikrinimas įspėja, kai dėl kompiuterio laiko kodai neveiktų.
 
 **Bendrinkite kodą, o ne slaptąjį raktą**
 - Siųskite nuorodą, kuri rodo tik artimiausių 5–60 minučių kodus, su pasirinktiniu slaptažodžiu. Nuorodoje niekada nėra slaptojo rakto.

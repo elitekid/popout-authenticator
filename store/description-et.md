@@ -43,7 +43,7 @@ Popout Authenticator näitab teie kaheastmelise kinnitamise (2FA) ühekordseid k
 - Krüpteeritud varukoopiad ning eksport otpauth-tekstina, CXF-ina ja QR-koodidena.
 - Sünkroonimine teie seadmete vahel brauseri enda sünkroonimise kaudu (Chrome, Edge, Firefox), salasõnaluku korral krüpteeritult.
 - Taastamise hetktõmmised, 30-päevane prügikast ja konto muudatuste ajalugu.
-- Kella kontroll hoiatab, kui arvuti kellaaja tõttu koodid ei töötaks.
+- Aja kontroll hoiatab, kui arvuti kellaaja tõttu koodid ei töötaks.
 
 **Jagage koodi, mitte salajast võtit**
 - Saatke link, mis näitab ainult järgmise 5 kuni 60 minuti koode, soovi korral salasõnaga. Link ei sisalda kunagi salajast võtit.

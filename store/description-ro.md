@@ -43,7 +43,7 @@ Popout Authenticator îți afișează codurile unice pentru autentificarea în d
 - Copii de rezervă criptate, plus export ca text otpauth, CXF și coduri QR.
 - Sincronizare între dispozitive prin sincronizarea proprie a browserului (Chrome, Edge, Firefox), criptată când blocarea cu parolă este activă.
 - Instantanee de recuperare, coș de gunoi pentru 30 de zile și istoric al modificărilor contului.
-- Verificarea ceasului te avertizează când ora computerului ar face codurile să nu funcționeze.
+- Verificarea orei te avertizează când ora computerului ar face codurile să nu funcționeze.
 
 **Partajează un cod, nu cheia secretă**
 - Trimite un link care afișează doar codurile pentru următoarele 5–60 de minute, cu parolă opțională. Linkul nu conține niciodată cheia secretă.

@@ -43,7 +43,7 @@ Popout Authenticator viser engangskodene dine for tofaktorautentisering (2FA) re
 - Krypterte sikkerhetskopier, samt eksport til otpauth-tekst, CXF og QR-koder.
 - Synkronisering mellom enhetene dine via nettleserens egen synkronisering (Chrome, Edge, Firefox), kryptert når passordlåsen er på.
 - Øyeblikksbilder for gjenoppretting, en papirkurv med 30 dager og en logg over kontoendringer.
-- Klokkesjekken advarer deg når klokkeslettet på datamaskinen ville fått kodene til å feile.
+- Tidssjekken advarer deg når klokkeslettet på datamaskinen ville fått kodene til å feile.
 
 **Del en kode, ikke den hemmelige nøkkelen**
 - Send en lenke som bare viser kodene for de neste 5 til 60 minuttene, med valgfritt passord. Lenken inneholder aldri den hemmelige nøkkelen.

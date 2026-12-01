@@ -27,7 +27,7 @@ O Popout Authenticator mostra seus códigos de uso único de verificação em du
 - Use sua própria imagem como ícone de uma conta. Ela fica neste dispositivo.
 
 **Adicione contas do seu jeito**
-- Leia um QR code da aba atual, da janela de outro app, da câmera, de uma imagem ou da área de transferência.
+- Escaneie um QR code da aba atual, da janela de outro app, da câmera, de uma imagem ou da área de transferência.
 - Cole links otpauth:// ou digite a chave secreta à mão.
 - Suporta TOTP e HOTP com SHA-1, SHA-256 ou SHA-512 e de 6 a 10 dígitos, além de Steam (5 caracteres) e Battle.net (8 dígitos).
 
@@ -43,7 +43,7 @@ O Popout Authenticator mostra seus códigos de uso único de verificação em du
 - Backups criptografados e exportação para texto otpauth, CXF e QR codes.
 - Sincronização entre seus dispositivos pela sincronização do próprio navegador (Chrome, Edge, Firefox), criptografada quando o bloqueio por senha está ativo.
 - Instantâneos de recuperação, lixeira de 30 dias e histórico de alterações de cada conta.
-- A verificação do relógio avisa quando a hora do computador faria os códigos falharem.
+- A verificação da hora avisa quando a hora do computador faria os códigos falharem.
 
 **Compartilhe um código, não o segredo**
 - Envie um link que mostra só os códigos dos próximos 5 a 60 minutos, com senha opcional. O link nunca contém a chave secreta.

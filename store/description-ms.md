@@ -43,7 +43,7 @@ Popout Authenticator menunjukkan kod sekali guna dua faktor (2FA) anda terus dal
 - Sandaran disulitkan, serta eksport ke teks otpauth, CXF dan kod QR.
 - Segerakkan antara peranti anda melalui penyegerakan penyemak imbas anda sendiri (Chrome, Edge, Firefox), disulitkan apabila kunci kata laluan dihidupkan.
 - Syot kilat pemulihan, sampah 30 hari dan sejarah perubahan akaun.
-- Semakan jam memberi amaran apabila masa komputer anda boleh menyebabkan kod gagal.
+- Semakan masa memberi amaran apabila masa komputer anda boleh menyebabkan kod gagal.
 
 **Kongsi kod, bukan kunci rahsia**
 - Hantar pautan yang hanya menunjukkan kod untuk 5 hingga 60 minit seterusnya, dengan kata laluan pilihan. Pautan itu tidak sekali-kali mengandungi kunci rahsia.

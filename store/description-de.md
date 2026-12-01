@@ -20,7 +20,7 @@ Popout Authenticator zeigt Ihre Einmalcodes für die Zwei-Faktor-Authentifizieru
 **Dort öffnen, wo Sie es brauchen**
 - Öffnen im Popup der Symbolleiste, in einem eigenen Fenster oder in der Seitenleiste (Sidebar in Firefox).
 - Suche nach Feld oder mit mehreren Wörtern, Sortierung von A bis Z, Gruppen, angeheftete Konten, Symbole und eine kompakte Ansicht halten auch lange Listen übersichtlich.
-- Zeigt zuerst das Konto zur geöffneten Website und fügt dessen Code per Klick, Rechtsklick oder Tastenkürzel ein. Mit einem Rechtsklick an beliebiger Stelle der Seite kopieren Sie den Code dieser Website.
+- Zeigt zuerst das Konto zur geöffneten Website und trägt dessen Code per Klick, Rechtsklick oder Tastenkürzel ein. Mit einem Rechtsklick an beliebiger Stelle der Seite kopieren Sie den Code dieser Website.
 - Globale Tastenkürzel kopieren die Codes Ihrer ersten drei wichtigen Konten, auch wenn der Browser im Hintergrund ist (Chrome, Edge, Whale).
 - Optional Schaltflächen neben Codefeldern auf den Websites, die Sie auswählen.
 - Mehrere Konten auswählen, gemeinsam in eine andere Gruppe oder in den Papierkorb verschieben und das sofort rückgängig machen. Eine ganze Gruppe auf einmal umbenennen oder auflösen und den Namen eines Kontos kopieren.
@@ -43,7 +43,7 @@ Popout Authenticator zeigt Ihre Einmalcodes für die Zwei-Faktor-Authentifizieru
 - Verschlüsselte Sicherungen sowie Export als otpauth-Text, CXF und QR-Codes.
 - Synchronisierung zwischen Ihren Geräten über die Synchronisierung des Browsers (Chrome, Edge, Firefox), verschlüsselt bei aktiver Passwortsperre.
 - Schnappschüsse zur Wiederherstellung, ein Papierkorb für 30 Tage und ein Änderungsverlauf je Konto.
-- Die Uhrzeitprüfung warnt, wenn die Uhr Ihres Computers falsch geht und Codes deshalb nicht funktionieren.
+- Die Zeitprüfung warnt, wenn die Uhr Ihres Computers falsch geht und Codes deshalb nicht funktionieren.
 
 **Einen Code teilen, nicht den Schlüssel**
 - Senden Sie einen Link, der nur die Codes der nächsten 5 bis 60 Minuten zeigt, optional mit Passwort. Der Link enthält nie den geheimen Schlüssel.

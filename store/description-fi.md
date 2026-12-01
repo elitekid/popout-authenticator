@@ -43,7 +43,7 @@ Popout Authenticator näyttää kaksivaiheisen todennuksen (2FA) kertakoodisi su
 - Salatut varmuuskopiot sekä vienti otpauth-tekstiksi, CXF-muotoon ja QR-koodeiksi.
 - Synkronointi laitteidesi välillä selaimen omalla synkronoinnilla (Chrome, Edge, Firefox), salattuna, kun salasanalukitus on käytössä.
 - Palautuksen tilannevedokset, 30 päivän roskakori ja tilien muutoshistoria.
-- Kellon tarkistus varoittaa, jos tietokoneesi aika saisi koodit epäonnistumaan.
+- Ajan tarkistus varoittaa, jos tietokoneesi aika saisi koodit epäonnistumaan.
 
 **Jaa koodi, älä salaista avainta**
 - Lähetä linkki, joka näyttää vain seuraavien 5–60 minuutin koodit, halutessasi salasanalla suojattuna. Linkki ei koskaan sisällä salaista avainta.

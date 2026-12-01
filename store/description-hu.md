@@ -43,7 +43,7 @@ A Popout Authenticator közvetlenül a böngészőben mutatja a kétlépcsős az
 - Titkosított biztonsági mentések, valamint exportálás otpauth szövegbe, CXF-be és QR-kódokba.
 - Szinkronizálás az eszközei között a böngésző saját szinkronizálásával (Chrome, Edge, Firefox), titkosítva, ha a jelszavas zárolás be van kapcsolva.
 - Helyreállítási pillanatképek, 30 napos kuka és fiókelőzmények.
-- Az óra ellenőrzése figyelmeztet, ha a számítógép ideje miatt a kódok nem működnének.
+- Az időellenőrzés figyelmeztet, ha a számítógép ideje miatt a kódok nem működnének.
 
 **A kódot ossza meg, ne a titkos kulcsot**
 - Küldjön egy linket, amely csak a következő 5–60 perc kódjait mutatja, opcionális jelszóval. A link soha nem tartalmazza a titkos kulcsot.

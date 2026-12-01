@@ -43,7 +43,7 @@ Popout Authenticator zobrazuje jednorazové kódy dvojfaktorového overenia (2FA
 - Šifrované zálohy a export do textu otpauth, CXF a QR kódov.
 - Synchronizácia medzi vašimi zariadeniami cez vlastnú synchronizáciu prehliadača (Chrome, Edge, Firefox), šifrovaná, keď je zapnutý zámok heslom.
 - Snímky na obnovenie, kôš na 30 dní a história zmien účtu.
-- Kontrola hodín vás upozorní, keď by čas počítača spôsobil, že kódy nebudú fungovať.
+- Kontrola času vás upozorní, keď by čas počítača spôsobil, že kódy nebudú fungovať.
 
 **Zdieľajte kód, nie tajný kľúč**
 - Pošlite odkaz, ktorý zobrazuje len kódy na najbližších 5 až 60 minút, voliteľne s heslom. Odkaz nikdy neobsahuje tajný kľúč.
