@@ -100,6 +100,12 @@ function LegacyPasskey() {
           {t(state.key)}
         </p>
       )}
+      {/* 따로 띄운 창·탭이라 끝나면 스스로 닫는다. */}
+      {(state.kind === 'done' || state.kind === 'error' || state.kind === 'needUnlock') && (
+        <button type="button" data-role="passkey-close" onClick={() => window.close()}>
+          {t('common.close')}
+        </button>
+      )}
     </div>
   );
 }

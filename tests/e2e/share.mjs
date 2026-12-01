@@ -94,9 +94,11 @@ export async function runShareScenario(session) {
     // 공유는 줄의 ⋯ 메뉴 안 항목
     await popup.waitForSelector('[data-role="more"]', { timeout: 10000 });
     await popup.click('[data-role="more"]');
+    await popup.click('[data-role="menu-more"]');
     await popup.waitForSelector('[data-role="share"]', { timeout: 5000 });
     await popup.click('[data-role="share"]');
     await popup.waitForSelector('[data-role="share-form"]', { timeout: 5000 });
+    await popup.click('details[data-role="share-advanced"] > summary');
     await popup.click('[data-role="share-duration"][data-seconds="300"]');
     await popup.type('[data-role="share-password"]', PASSWORD);
     await popup.click('[data-role="share-create"]');

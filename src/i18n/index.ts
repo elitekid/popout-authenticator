@@ -116,14 +116,16 @@ export function pickLanguage(setting: string, navigatorLanguage?: string): Lang 
 }
 
 // 아직 불러오지 않은 언어는 영어로 보인다(useT 가 불러온 뒤 다시 그린다).
+// 돌려주는 함수에 언어를 붙여 날짜·숫자도 같은 UI 언어로 쓰게 한다.
 export function makeT(lang: Lang) {
-  return (key: string, params?: Record<string, string | number>): string => {
+  const t = (key: string, params?: Record<string, string | number>): string => {
     const text = messages[lang]?.[key] ?? messages.en![key] ?? key;
     if (!params) return text;
     return text.replace(/\{(\w+)\}/g, (whole, name: string) =>
       name in params ? String(params[name]) : whole,
     );
   };
+  return Object.assign(t, { lang });
 }
 
 export function currentLang(setting = 'auto'): Lang {

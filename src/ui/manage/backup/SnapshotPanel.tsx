@@ -67,15 +67,22 @@ export function SnapshotPanel({ t }: { t: T }) {
       {list === null && !failed && <p class="muted" role="status">{t('popup.loading')}</p>}
       {list && list.length === 0 && <p class="muted">{t('backup.snapshot.empty')}</p>}
       <ul class="backup-list">
-        {(list ?? []).map((s) => (
+        {(list ?? []).map((s) => {
+          const time = new Date(s.takenAt).toLocaleString(t.lang);
+          return (
           <li key={s.id} data-role="snapshot" data-id={s.id} data-count={s.count}>
             <span>
-              {t('backup.snapshot.row', { time: new Date(s.takenAt).toLocaleString(), count: s.count })}
+              {t('backup.snapshot.row', { time, count: s.count })}
               {s.lock !== 'none' && ` · ${t('backup.snapshot.locked')}`}
             </span>
             {confirmId === s.id ? (
-              <>
+              // 계정 삭제 확인과 같은 칸. 취소 왼쪽, 복원 오른쪽.
+              <div class="accounts-confirm snapshot-confirm" data-role="snapshot-replace-box">
+                <p><strong>{t('backup.snapshot.confirmTitle', { time, count: s.count })}</strong></p>
                 <p>{t('backup.snapshot.confirm')}</p>
+                <button type="button" onClick={cancel}>
+                  {t('backup.cancel')}
+                </button>
                 <button
                   type="button"
                   class="danger"
@@ -85,10 +92,7 @@ export function SnapshotPanel({ t }: { t: T }) {
                 >
                   {t('backup.snapshot.confirmYes')}
                 </button>
-                <button type="button" onClick={cancel}>
-                  {t('backup.cancel')}
-                </button>
-              </>
+              </div>
             ) : (
               <>
                 <button
@@ -103,14 +107,15 @@ export function SnapshotPanel({ t }: { t: T }) {
                   type="button"
                   data-role="snapshot-replace"
                   disabled={busy}
-                  onClick={() => setConfirmId(s.id)}
+                  onClick={() => { setAsk(null); setPassword(''); setConfirmId(s.id); }}
                 >
                   {t('backup.snapshot.replace')}
                 </button>
               </>
             )}
           </li>
-        ))}
+          );
+        })}
       </ul>
       {ask && (
         <form class="backup-ask" data-role="snapshot-ask" onSubmit={submit}>

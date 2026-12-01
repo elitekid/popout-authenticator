@@ -63,6 +63,8 @@ export async function runLockScenario({ browser, extensionId }) {
     await page.type('[data-role="recovery-confirm"]', recovery.toLowerCase());
     await page.click('[data-role="recovery-confirm-submit"]');
     await page.waitForSelector('[data-role="lock-state"]');
+    // 1.0.6: 패스키는 보안 › 입력 전 인증·패스키 칸에 있다.
+    await page.goto(`${origin}/manage.html#security/access`);
     await virtualAuthenticator(page);
     const before = new Set(browser.targets());
     await page.waitForSelector('[data-role="passkey-add"]', { visible: true });
@@ -114,7 +116,7 @@ export async function runCodeAccessScenario({ browser, extensionId }) {
   try {
     const requester = await newPage();
     requester.on('pageerror', (error) => problems.push(`${stage} pageerror: ${error.message}`));
-    await requester.goto(`${origin}/manage.html#lock`);
+    await requester.goto(`${origin}/manage.html#security/access`);
     await seed(requester, await makeNoneVault([account, hotp]));
     await requester.bringToFront();
     await virtualAuthenticator(requester, true);
@@ -138,6 +140,8 @@ export async function runCodeAccessScenario({ browser, extensionId }) {
     assert(await requester.$eval('[data-role="code-access-toggle"]', (el) => el.checked), '설정을 마쳤지만 보호가 꺼져 있음');
 
     stage = '자동 잠금 안 함 저장';
+    // 1.0.6: 자동 잠금은 보안 › 금고 잠금 칸에 있다.
+    await requester.goto(`${origin}/manage.html#security/lock`);
     await requester.waitForSelector('[data-role="lock-timing-browser-close"]', { visible: true });
     await requester.click('[data-role="lock-timing-browser-close"]');
     await requester.waitForFunction(async () => (await chrome.storage.local.get('settings')).settings.lockTiming === 'browser-close');

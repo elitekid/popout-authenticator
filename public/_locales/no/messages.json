@@ -4,7 +4,7 @@
   "appDesc": { "message": "2FA-autentisering med åpen kildekode. Engangskoder i forgrunnsvindu, eget vindu eller sidepanel, med passordlås og import." },
   "cmdExecuteAction": { "message": "Åpne forgrunnsvinduet" },
   "cmdQuickFill": { "message": "Fyll ut 2FA-koden på denne siden" },
-  "cmdScanQr": { "message": "Skann en QR-kode på skjermen" },
+  "cmdScanQr": { "message": "Skann QR-kode på skjermen" },
   "cmdAutofill": { "message": "Fyll ut koden for kontoen som passer best" },
   "cmdHideCodes": { "message": "Skjul eller vis koder" },
   "cmdOpenWindow": { "message": "Åpne i et eget vindu" },

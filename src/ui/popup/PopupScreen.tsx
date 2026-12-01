@@ -1,15 +1,15 @@
 import { memo } from 'preact/compat';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { onPolicyChanged, readPolicy } from '../../store/policy';
-import { sections, type SectionId } from '../manage/sections';
+import { matchRoute, sections, visibleSubs, type SectionId, type SubId } from '../manage/sections';
 import { HistoryPanel } from '../manage/accounts/HistoryPanel';
 import { AccountsSection } from '../manage/accounts/AccountsSection';
 import { AddSection } from '../manage/add/AddSection';
-import { SettingsSection } from '../manage/settings/SettingsSection';
 import { ScreenContext } from '../shared/screen-context';
 import { useT } from '../shared/use-t';
 
-export type PopupRoute = { section: SectionId | 'display'; editId?: string; historyId?: string; tab?: 'manual' | 'links' | 'file' | 'qr' };
+export type PopupRoute = { section: SectionId; sub?: SubId; editId?: string; historyId?: string; tab?: 'manual' | 'links' | 'qr' };
+
 
 type Props = {
   route: PopupRoute;
@@ -19,6 +19,9 @@ type Props = {
   onNavigate: (route: PopupRoute) => void;
   onBack: () => void;
 };
+
+// 팝업 설정 목록: 묶음 제목 아래 하위 칸을 나열하고, 누르면 그 하위 화면을 연다(400px 폭이라 탭 대신 목록).
+const LIST_ORDER: SectionId[] = ['accounts', 'backup', 'security', 'settings'];
 
 function Screen({ route, toolbarPopup, active = true, animate = true, onNavigate, onBack }: Props) {
   const t = useT();
@@ -30,7 +33,7 @@ function Screen({ route, toolbarPopup, active = true, animate = true, onNavigate
     }
     wasActive.current = active;
   }, [active]);
-  // 관리자가 백업을 껐으면 설정 목록에서 백업 메뉴를 뺀다(직접 열어도 영역이 안내 문구로 막는다).
+  // 관리자가 백업을 껐으면 설정 목록에서 백업 하위 칸을 줄인다(직접 열어도 영역이 안내 문구로 막는다).
   const [noBackup, setNoBackup] = useState(false);
   useEffect(() => {
     let alive = true;
@@ -39,38 +42,56 @@ function Screen({ route, toolbarPopup, active = true, animate = true, onNavigate
     const off = onPolicyChanged(refresh);
     return () => { alive = false; off(); };
   }, []);
+  // 복구 코드를 보이는 동안(RecoveryStep 이 알린다)은 뒤로·화면 안 링크로 떠나지 못하게 한다.
+  const navLock = useRef(false);
+  useEffect(() => {
+    const onLock = (e: Event) => { navLock.current = (e as CustomEvent<boolean>).detail === true; };
+    window.addEventListener('manage-nav-lock', onLock);
+    return () => window.removeEventListener('manage-nav-lock', onLock);
+  }, []);
+  const back = () => { if (!navLock.current) onBack(); };
+  const go = (next: PopupRoute) => { if (!navLock.current) onNavigate(next); };
   const section = sections.find((s) => s.id === route.section);
-  const Body = section?.component;
-  const title = route.section === 'display' ? `${t('settings.display.title')} · ${t('settings.sync.title')}`
-    : t(route.historyId ? 'history.title' : route.editId ? 'popup.edit.open' : section?.titleKey ?? 'section.settings');
+  const isList = route.section === 'settings' && !route.sub;
+  const sub = section?.subs?.find((s) => s.id === route.sub) ?? (section && !isList ? visibleSubs(section, noBackup)[0] : undefined);
+  const Body = sub?.component ?? section?.component;
+  const title = t(route.historyId ? 'history.title' : route.editId ? 'popup.edit.open'
+    : isList ? 'section.settings' : sub?.titleKey ?? section?.titleKey ?? 'section.settings');
   return (
-    <ScreenContext.Provider value={{ toolbarPopup, navigate: (section) => onNavigate({ section }) }}>
-      <div class="popup-screen" data-role="popup-screen" data-screen={route.section}
+    <ScreenContext.Provider value={{ toolbarPopup, navigate: (section, sub) => go({ section, sub }) }}>
+      <div class="popup-screen" data-role="popup-screen" data-screen={route.section} data-sub={sub?.id}
         hidden={!active} data-enter={active && animate ? 'true' : undefined}
         onFocusCapture={(event) => { lastFocus.current = event.target as HTMLElement; }}>
         <div class="screen-head">
-          <button type="button" data-role="screen-back" onClick={onBack} aria-label={t('popup.back')}>‹ {t('popup.back')}</button>
+          <button type="button" data-role="screen-back" onClick={back} aria-label={t('popup.back')}>‹ {t('popup.back')}</button>
           <h1>{title}</h1>
         </div>
         <div class="screen-body manage-main" onClick={(event) => {
-          const anchor = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
-          const next = sections.find((s) => `#${s.id}` === anchor?.getAttribute('href'));
-          if (next) { event.preventDefault(); onNavigate({ section: next.id }); }
+          const href = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]')?.getAttribute('href');
+          const next = href ? matchRoute(href) : null;
+          if (!next) return;
+          event.preventDefault();
+          go(next);
         }}>
-          {route.section === 'settings' ? (
+          {isList ? (
             <div class="screen-links">
-              <button type="button" data-role="screen-display" onClick={() => onNavigate({ section: 'display' })}>
-                <span>{t('settings.display.title')} · {t('settings.sync.title')}</span>
-              </button>
-              {sections.filter((s) => s.id !== 'settings' && s.id !== 'add' && !(noBackup && s.id === 'backup')).map((s) => (
-                <button type="button" key={s.id} data-role={`screen-${s.id}`} onClick={() => onNavigate({ section: s.id })}>
-                  <span>{t(s.titleKey)}</span>
-                </button>
-              ))}
+              {LIST_ORDER.map((id) => {
+                const group = sections.find((s) => s.id === id);
+                if (!group) return null;
+                return (
+                  <div class="screen-group" key={id} data-role={`screen-group-${id}`}>
+                    <h2>{t(group.titleKey)}</h2>
+                    {visibleSubs(group, noBackup).map((s) => (
+                      <button type="button" key={s.id} data-role={`screen-${id}-${s.id}`} onClick={() => onNavigate({ section: id, sub: s.id })}>
+                        <span>{t(s.titleKey)}</span>
+                      </button>
+                    ))}
+                  </div>
+                );
+              })}
             </div>
-          ) : route.section === 'display' ? <SettingsSection />
-            : route.section === 'accounts' && route.historyId ? <HistoryPanel accountId={route.historyId} />
-            : route.section === 'accounts' ? <AccountsSection initialEditId={route.editId} onDone={route.editId ? onBack : undefined} onEdit={(editId) => onNavigate({ section: 'accounts', editId })} onHistory={(historyId) => onNavigate({ section: 'accounts', historyId })} />
+          ) : route.section === 'accounts' && route.historyId ? <HistoryPanel accountId={route.historyId} />
+            : route.section === 'accounts' && sub?.id !== 'trash' ? <AccountsSection initialEditId={route.editId} onDone={route.editId ? onBack : undefined} onEdit={(editId) => onNavigate({ section: 'accounts', editId })} onHistory={(historyId) => onNavigate({ section: 'accounts', historyId })} />
             : route.section === 'add' ? <AddSection initialTab={route.tab} onDone={() => {
               if (new URLSearchParams(location.search).get('compact') === '1') window.close();
               else onBack();

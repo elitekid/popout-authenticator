@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { VaultFile } from '../../../core/types';
+import { supportsBrowserSync } from '../../../core/browser';
 import { clearFieldButtons } from '../../../store/field-buttons';
 import { onPolicyChanged, readPolicy, type Policy } from '../../../store/policy';
 import { openTaskWindow, useScreenContext } from '../../shared/screen-context';
@@ -7,6 +8,7 @@ import { buildRawCopy } from '../../../store/recover';
 import { clearSnapshots } from '../../../store/snapshots';
 import { onVaultChanged, readVaultFile, withVaultWriteLock } from '../../../store/vault';
 import { useT } from '../../shared/use-t';
+import { FileDrop } from '../../shared/FileDrop';
 import { downloadText, today } from '../backup/download';
 
 async function sha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
@@ -67,7 +69,7 @@ export function ResetSection() {
       setPolicy(latest);
       if (latest.disableExport || latest.disableBackup) return;
       if (toolbarPopup) {
-        await openTaskWindow('reset');
+        await openTaskWindow('backup/advanced');
         return;
       }
       const text = await buildRawCopy();
@@ -164,8 +166,24 @@ export function ResetSection() {
     );
   }
 
+  // 단계 안내: 1 사본 저장 → 2 저장한 파일 확인 → 3 초기화. 화면 표시만 하고 실행 조건은 위 run 이 따로 지킨다.
+  const step = saved ? 3 : pending !== null ? 2 : 1;
+  const stepKeys = ['reset.step.save', 'reset.step.verify', 'reset.step.run'];
+
   return (
     <div class="reset" data-section="reset">
+      <ol class="reset-steps" data-role="reset-steps">
+        {stepKeys.map((key, i) => {
+          const n = i + 1;
+          const state = n < step ? 'done' : n === step ? 'current' : 'todo';
+          return (
+            <li key={key} data-step={n} data-state={state} aria-current={state === 'current' ? 'step' : undefined}>
+              <span class="reset-step-mark" aria-hidden="true">{state === 'done' ? '✓' : n}</span>
+              <span>{t(key)}</span>
+            </li>
+          );
+        })}
+      </ol>
       <section data-role="reset-backup">
         <p class="muted">{t('reset.backup.desc')}</p>
         <button type="button" data-role="reset-backup-save" disabled={busy} onClick={() => void saveBackup()}>
@@ -174,15 +192,15 @@ export function ResetSection() {
         {pending !== null && !saved && (
           <div data-role="reset-backup-verify">
             <p class="muted">{t('backup.savedFile.hint')}</p>
-            <label>
+            <div>
               <span>{t('backup.savedFile.select')}</span>
-              <input
-                type="file"
+              <FileDrop
                 accept=".json,application/json"
                 data-role="reset-backup-file"
-                onChange={(e) => void checkFile(e.currentTarget)}
+                aria-label={t('backup.savedFile.select')}
+                onInputChange={checkFile}
               />
-            </label>
+            </div>
           </div>
         )}
         {error === 'mismatch' && (
@@ -203,16 +221,20 @@ export function ResetSection() {
       </section>
       {saved && (
         <section data-role="reset-confirm">
-          <p class="error">{t('reset.warn')}</p>
-          <label class="check">
-            <input
-              type="checkbox"
-              data-role="reset-sync"
-              checked={withSync}
-              onChange={(e) => setWithSync(e.currentTarget.checked)}
-            />
-            <span>{t('reset.sync')}</span>
-          </label>
+          <p class="error">{t(supportsBrowserSync() ? 'reset.warn' : 'reset.warn.local')}</p>
+          {supportsBrowserSync() && (
+            <>
+              <label class="check">
+                <input
+                  type="checkbox"
+                  data-role="reset-sync"
+                  checked={withSync}
+                  onChange={(e) => setWithSync(e.currentTarget.checked)}
+                />
+                <span>{t('reset.sync')}</span>
+              </label>
+            </>
+          )}
           <label class="check">
             <input
               type="checkbox"
@@ -236,6 +258,15 @@ export function ResetSection() {
               {t('reset.failed')}
             </p>
           )}
+        </section>
+      )}
+      {!saved && (
+        // 단계 3 미리보기: 누를 수 없다. reset-ack·reset-run 은 확인(saved) 뒤에만 그린다.
+        <section class="reset-preview" aria-disabled="true">
+          <p class="muted">{t('reset.preview')}</p>
+          <button type="button" class="danger" disabled>
+            {t('reset.run')}
+          </button>
         </section>
       )}
     </div>

@@ -41,10 +41,11 @@ export async function restoreFromTrash(ids: string[], now: number = Date.now()):
   });
 }
 
-export async function emptyTrash(ids?: string[]): Promise<Account[]> {
-  const set = ids ? new Set(ids) : null;
+// targets 를 주면 확인할 때 본 삭제 건(같은 id·deletedAt)만 지운다. 그사이 복원했다가 다시 버린 계정은 남긴다.
+export async function emptyTrash(targets?: Array<Pick<Account, 'id' | 'deletedAt'>>): Promise<Account[]> {
+  const wanted = targets ? new Map(targets.map((a) => [a.id, a.deletedAt])) : null;
   const result = await permanentlyRemove(
-    (a) => a.deletedAt !== undefined && (!set || set.has(a.id)),
+    (a) => a.deletedAt !== undefined && (!wanted || wanted.get(a.id) === a.deletedAt),
     Date.now(),
   );
   return result.accounts;

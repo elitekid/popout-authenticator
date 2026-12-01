@@ -69,7 +69,7 @@ export function FieldButtonsPanel({ t, onReady, ready }: Pick<PanelProps, 't'> &
     setError(null);
     setLocked(false);
     if (toolbarPopup) {
-      void openTaskWindow('settings', { panel: 'field-buttons' }).catch(() => setError('common.actionError'));
+      void openTaskWindow('settings/input', { panel: 'field-buttons' }).catch(() => setError('common.actionError'));
       return;
     }
     setBusy(true);

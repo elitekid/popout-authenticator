@@ -32,13 +32,14 @@ export function EnableForm({ t, onEnabled }: { t: T; onEnabled: (recoveryCode: s
     setError(null);
     if (pw1.length < MIN_PASSWORD) return setError('lock.error.short');
     if (pw1 !== pw2) return setError('lock.error.mismatch');
-    // 제출 때 정책을 다시 읽는다(화면이 정책을 읽기 전에 눌러도 규칙을 건너뛰지 않게).
-    const latest = await readPolicy();
-    setPolicy(latest);
-    if (!passwordMeetsPolicy(latest, pw1)) return setError('lock.error.policy');
     const value = pw1;
+    // 정책을 다시 읽는 동안에도 busy 다(그사이 동기화 링크로 떠나면 복구 코드를 보일 화면이 없어진다).
     setBusy(true);
     try {
+      // 제출 때 정책을 다시 읽는다(화면이 정책을 읽기 전에 눌러도 규칙을 건너뛰지 않게).
+      const latest = await readPolicy();
+      setPolicy(latest);
+      if (!passwordMeetsPolicy(latest, value)) return setError('lock.error.policy');
       const { recoveryCode } = await enableLock(value);
       setPw1('');
       setPw2('');
@@ -56,7 +57,9 @@ export function EnableForm({ t, onEnabled }: { t: T; onEnabled: (recoveryCode: s
     <form class="lock-form" data-role="lock-enable-form" onSubmit={(e) => void submit(e)}>
       <h2>{t('lock.enable.title')}</h2>
       <p class="muted">{t('lock.enable.desc')}</p>
-      {syncOn && <p class="muted" data-role="lock-sync-note">{t('lock.enable.syncNote')}</p>}
+      {syncOn && <p class="muted" data-role="lock-sync-note">{t('lock.enable.syncNote')} {!location.pathname.endsWith('/passkey.html') && <a href="#settings/sync" data-role="lock-sync-link" aria-disabled={busy || undefined}
+        // 잠금을 켜는 중에 떠나면 돌려받은 복구 코드를 보일 화면이 없어진다.
+        onClick={(e) => { if (busy) { e.preventDefault(); e.stopPropagation(); } }}>{t('lock.enable.syncLink')}</a>}</p>}
       <PasswordFields
         t={t}
         roles={{ first: 'lock-password', second: 'lock-password2' }}

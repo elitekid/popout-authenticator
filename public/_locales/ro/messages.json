@@ -4,7 +4,7 @@
   "appDesc": { "message": "Autentificator 2FA open source: coduri unice în pop-up, fereastră sau panou lateral, blocare cu parolă, import de copii de rezervă." },
   "cmdExecuteAction": { "message": "Deschide fereastra pop-up" },
   "cmdQuickFill": { "message": "Completează codul 2FA pe această pagină" },
-  "cmdScanQr": { "message": "Scanează un cod QR de pe ecran" },
+  "cmdScanQr": { "message": "Scanează codul QR de pe ecran" },
   "cmdAutofill": { "message": "Completează codul contului cel mai potrivit" },
   "cmdHideCodes": { "message": "Ascunde sau afișează codurile" },
   "cmdOpenWindow": { "message": "Deschide într-o fereastră separată" },

@@ -50,8 +50,8 @@
       <tbody>
         <tr><td data-label="키"><code>storageArea</code></td><td data-label="형식">문자열: <code>sync</code> 또는 <code>local</code></td><td data-label="동작">브라우저 동기화를 강제로 켜거나(<code>sync</code>) 끕니다(<code>local</code>). 어느 쪽이든 주 저장은 local입니다. 동기화 설정은 사용자가 바꿀 수 없게 잠깁니다. 다른 값은 무시합니다.</td></tr>
         <tr><td data-label="키"><code>disableBackup</code></td><td data-label="형식">불리언</td><td data-label="동작">값을 읽어 두지만, 현재 코드는 이 값으로 화면을 숨기지 않습니다.</td></tr>
-        <tr><td data-label="키"><code>disableExport</code></td><td data-label="형식">불리언</td><td data-label="동작"><code>true</code>이면 백업 화면에서 내보내기 대신 안내 문구가 나오고, 원시 사본 저장과 팝업의 계정별 내보내기가 숨겨집니다.</td></tr>
-        <tr><td data-label="키"><code>enforcePassword</code></td><td data-label="형식">불리언</td><td data-label="동작"><code>true</code>이면 비밀번호 잠금이 없는 사용자에게 비밀번호 설정을 요구합니다. 잠금을 켜기 전에는 계정 추가와 원시 사본 가져오기가 막히고, 사용자는 잠금을 끌 수 없습니다.</td></tr>
+        <tr><td data-label="키"><code>disableExport</code></td><td data-label="형식">불리언</td><td data-label="동작"><code>true</code>이면 "백업·복원" → "백업 만들기"에서 내보내기 대신 안내 문구가 나오고, 원본 사본 저장과 팝업의 계정별 내보내기가 숨겨집니다.</td></tr>
+        <tr><td data-label="키"><code>enforcePassword</code></td><td data-label="형식">불리언</td><td data-label="동작"><code>true</code>이면 비밀번호 잠금이 없는 사용자에게 비밀번호 설정을 요구합니다. 잠금을 켜기 전에는 계정 추가와 원본 사본 가져오기가 막히고, 사용자는 잠금을 끌 수 없습니다.</td></tr>
         <tr><td data-label="키"><code>enforceAutolock</code></td><td data-label="형식">숫자(분)</td><td data-label="동작">자동 잠금 시간을 정하고 사용자가 바꿀 수 없게 잠급니다. 0 이하는 무시하고, 1440(24시간)을 넘으면 1440으로 맞춥니다.</td></tr>
         <tr><td data-label="키"><code>passwordPolicy</code></td><td data-label="형식">문자열(정규식)</td><td data-label="동작">새 비밀번호가 이 정규식과 맞아야 합니다. 빈 값이나 잘못된 정규식은 무시합니다.</td></tr>
         <tr><td data-label="키"><code>passwordPolicyHint</code></td><td data-label="형식">문자열</td><td data-label="동작">비밀번호가 <code>passwordPolicy</code>와 맞지 않을 때 보여 주는 문구입니다.</td></tr>

@@ -39,8 +39,14 @@ export function ShareDialog(p: {
   const [failed, setFailed] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [copied, setCopied] = useState(false);
+  const advancedRef = useRef<HTMLDetailsElement>(null);
   const aliveRef = useRef(true);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const hasAdvancedValue = seconds !== DEFAULT_SECONDS || password !== '';
+  useEffect(() => {
+    if (hasAdvancedValue && advancedRef.current) advancedRef.current.open = true;
+  }, [hasAdvancedValue]);
 
   useEffect(() => {
     aliveRef.current = true;
@@ -121,36 +127,42 @@ export function ShareDialog(p: {
               onInput={(e) => setName(e.currentTarget.value)}
             />
           </label>
-          <div class="share-field">
-            <span id="share-duration-label">{t('share.duration')}</span>
-            <div class="share-durations" role="radiogroup" aria-labelledby="share-duration-label">
-              {SHARE_DURATIONS.map((sec) => (
-                <button
-                  type="button"
-                  key={sec}
-                  role="radio"
-                  aria-checked={seconds === sec}
-                  data-role="share-duration"
-                  data-seconds={sec}
-                  onClick={() => setSeconds(sec)}
-                >
-                  {durationText(t, sec)}
-                </button>
-              ))}
+          <details data-role="share-advanced" ref={advancedRef}>
+            <summary>{t('share.advanced')}</summary>
+            <div class="share-field">
+              <span id="share-duration-label">{t('share.duration')}</span>
+              <div class="share-durations" role="radiogroup" aria-labelledby="share-duration-label">
+                {SHARE_DURATIONS.map((sec) => (
+                  <button
+                    type="button"
+                    key={sec}
+                    role="radio"
+                    aria-checked={seconds === sec}
+                    data-role="share-duration"
+                    data-seconds={sec}
+                    onClick={() => setSeconds(sec)}
+                  >
+                    {durationText(t, sec)}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-          <label class="share-field">
-            <span>{t('share.password')}</span>
-            <input
-              type="password"
-              class="field"
-              data-role="share-password"
-              autocomplete="new-password"
-              value={password}
-              onInput={(e) => setPassword(e.currentTarget.value)}
-            />
-          </label>
-          <p class="muted">{t('share.passwordHint')}</p>
+            <label class="share-field">
+              <span>{t('share.linkPassword')}</span>
+              <input
+                type="password"
+                class="field"
+                data-role="share-password"
+                autocomplete="new-password"
+                placeholder={t('share.linkPassword')}
+                aria-label={t('share.linkPassword')}
+                aria-describedby="share-password-hint"
+                value={password}
+                onInput={(e) => setPassword(e.currentTarget.value)}
+              />
+            </label>
+            <p class="muted" id="share-password-hint">{t('share.passwordHint')}</p>
+          </details>
           {failed && (
             <p class="error" role="alert">
               {t('share.failed')}
@@ -167,7 +179,7 @@ export function ShareDialog(p: {
               <QrSvg text={result.url} />
             </div>
           )}
-          <p>{t('share.scan')}</p>
+          <p>{t(canQr ? 'share.scan' : 'share.copyOnly')}</p>
           <input
             type="text"
             class="field"
@@ -181,7 +193,7 @@ export function ShareDialog(p: {
           </button>
           <p>
             {t('share.validUntil', {
-              time: new Date(result.until).toLocaleTimeString(undefined, {
+              time: new Date(result.until).toLocaleTimeString(t.lang, {
                 hour: '2-digit',
                 minute: '2-digit',
               }),

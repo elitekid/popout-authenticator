@@ -85,7 +85,7 @@
   <div class="card note">
     <p>If you do not set a lock, the vault is still encrypted with AES-256-GCM, but the vault key is stored next to the encrypted data in the same place, without a password around it. Anything that can read the extension's storage can read the key and decrypt the accounts. Treat this state as unencrypted. It does not protect your secret keys from someone who can open your browser profile.</p>
   </div>
-  <p>Setting a lock changes this: the vault key is then stored only in its encrypted form, and your password (or recovery code) is needed to unlock it. Check in the lock settings which state you are in.</p>
+  <p>Setting a lock changes this: the vault key is then stored only in its encrypted form, and your password (or recovery code) is needed to unlock it. Check in "Security" → "Vault lock" which state you are in.</p>
 
   <h2 id="network">What leaves the extension</h2>
   <ul>
@@ -97,7 +97,7 @@
   <h2 id="sync">Browser sync</h2>
   <ul>
     <li>If sync is on, Popout writes each account, encrypted with AES-256-GCM, to the browser's own sync storage (<code>chrome.storage.sync</code>). Your browser vendor's sync service then carries it between your devices. Popout does not run a sync server.</li>
-    <li>By default Popout syncs only after you have set a lock. Syncing without a lock needs a separate choice, "Allow syncing without a lock". Because the vault key is stored in clear when no lock is set (see above), this setting sends accounts that anyone with access to the synced data could read. The Firefox build also asks for its data-collection permission when you turn sync on.</li>
+    <li>By default Popout syncs only after you have set a lock. Syncing without a lock needs a separate choice, "Allow syncing without a vault lock". Because the vault key is stored in clear when no lock is set (see above), this setting sends accounts that anyone with access to the synced data could read. The Firefox build also asks for its data-collection permission when you turn sync on.</li>
     <li>The Safari build has no cross-device sync.</li>
     <li>See <a href="../backup-and-sync/" data-keep-utm>Backup, export, and sync</a> for the steps.</li>
   </ul>

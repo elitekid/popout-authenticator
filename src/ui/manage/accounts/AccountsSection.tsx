@@ -7,8 +7,10 @@ import { knownSiteHosts } from '../../../core/known-sites';
 import { ACCOUNT_ICONS, accountIcon, accountImage, type Account, type Algorithm } from '../../../core/types';
 import { avatarInitial } from '../../popup/logic';
 import { AccountIconSvg } from '../../shared/AccountIcon';
+import { FileDrop } from '../../shared/FileDrop';
+import { AdvisorPanel } from '../settings/AdvisorPanel';
 import { fileToIconImage, ICON_IMAGE_ACCEPT } from '../../shared/icon-image';
-import { LockedError } from '../../../store/errors';
+import { LockedError, NoVaultError } from '../../../store/errors';
 import {
   addPendingFieldButton,
   applyAccountEditPatch,
@@ -72,6 +74,7 @@ function fieldTargets(hostList: string[]): { hosts: string[]; patterns: string[]
 
 export function AccountsSection({ initialEditId, onDone, onEdit, onHistory }: { initialEditId?: string; onDone?: () => void; onEdit?: (id: string) => void; onHistory?: (id: string) => void; children?: ComponentChildren } = {}) {
   const t = useT();
+  const { navigate } = useScreenContext();
   const [list, setList] = useState<Account[] | null>(null);
   const [locked, setLocked] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -93,6 +96,8 @@ export function AccountsSection({ initialEditId, onDone, onEdit, onHistory }: { 
     } catch (error) {
       if (mine !== sequence.current) return;
       if (error instanceof LockedError) { setList(null); setLocked(true); }
+      // 금고가 아직 없으면(설치 직후) 빈 목록으로 본다.
+      else if (error instanceof NoVaultError) { setList([]); setLocked(false); setFailed(false); }
       else setFailed(true);
     }
   }, []);
@@ -107,6 +112,8 @@ export function AccountsSection({ initialEditId, onDone, onEdit, onHistory }: { 
         sequence.current++;
         setList(null);
         setLocked(true);
+        // 초기화로 금고까지 지워졌으면 다시 읽어 빈 목록으로 보인다.
+        void load();
       } else void load();
     };
     chrome.storage.onChanged.addListener(onSession);
@@ -145,10 +152,17 @@ export function AccountsSection({ initialEditId, onDone, onEdit, onHistory }: { 
           }}
         />
       )}
+      {!locked && list && !editing && <AdvisorPanel t={t} accounts={list} />}
       {!locked && list && !editing && list.length === 0 && (
-        <p class="empty" data-role="accounts-empty">
-          {t('accounts.empty')}
-        </p>
+        <div class="empty" data-role="accounts-empty">
+          <p>{t('accounts.empty')}</p>
+          <p>
+            {t('accounts.empty.hint')}{' '}
+            <a href="#add" data-role="accounts-empty-add" onClick={(event) => {
+              if (navigate) { event.preventDefault(); navigate('add'); }
+            }}>{t('accounts.empty.add')}</a>
+          </p>
+        </div>
       )}
       {!locked && list && !editing && list.length > 0 && (
         <ul class="accounts-list">
@@ -556,12 +570,6 @@ function AccountEditor({ t, account, all, hideBack, onHistory, onLocked, onDone,
           {t('accounts.back')}
         </button>
       </div>}
-      <div class="account-history-link">
-        <button type="button" data-role="account-history" onClick={onHistory} disabled={busy || fieldBusy || hasDraft}>
-          {t('history.title')}
-        </button>
-        {hasDraft && <p class="muted">{t('history.saveFirst')}</p>}
-      </div>
       {text(issuer, setIssuer, t('add.issuer'), 'issuer')}
       {text(label, setLabel, t('add.label'), 'label')}
       {text(group, setGroup, t('accounts.group'), 'group', errors.group)}
@@ -625,16 +633,13 @@ function AccountEditor({ t, account, all, hideBack, onHistory, onLocked, onDone,
           </button>
         </div>
         {!toolbarPopup && (
-          <input
-            ref={imageInput}
-            type="file"
-            hidden
+          <FileDrop
+            inputRef={imageInput}
             accept={ICON_IMAGE_ACCEPT}
             data-role="icon-image-file"
-            onChange={(e) => {
-              const input = e.currentTarget;
-              const file = input.files?.[0];
-              input.value = '';
+            aria-label={t('accounts.icon.choose')}
+            disabled={busy}
+            onFiles={([file]) => {
               if (file) void pickImage(file);
             }}
           />
@@ -656,9 +661,9 @@ function AccountEditor({ t, account, all, hideBack, onHistory, onLocked, onDone,
       {autoHosts.length > 0 && (
         <div class="muted" data-role="accounts-auto-field-hosts">
           <p>{t('accounts.fieldButton.autoHosts', { hosts: autoHosts.join(', ') })}</p>
-          <a href="#settings" onClick={(event) => {
+          <a href="#settings/input" onClick={(event) => {
             if (hasDraft) { event.preventDefault(); event.stopPropagation(); return; }
-            if (navigate) { event.preventDefault(); navigate('settings'); }
+            if (navigate) { event.preventDefault(); navigate('settings', 'input'); }
           }}>{t('accounts.fieldButton.autoManage')}</a>
         </div>
       )}
@@ -667,6 +672,7 @@ function AccountEditor({ t, account, all, hideBack, onHistory, onLocked, onDone,
         <textarea
           class="field"
           rows={3}
+          placeholder="example.com"
           data-role="hosts"
           value={hosts}
           onInput={(e) => { hostsEdited.current = true; setHosts(e.currentTarget.value); }}
@@ -740,6 +746,13 @@ function AccountEditor({ t, account, all, hideBack, onHistory, onLocked, onDone,
         </>
       )}
 
+      {/* 편집 칸을 먼저 보이고, 기록은 저장 단추 바로 위에 둔다. */}
+      <div class="account-history-link">
+        <button type="button" data-role="account-history" onClick={onHistory} disabled={busy || fieldBusy || hasDraft}>
+          {t('history.title')}
+        </button>
+        {hasDraft && <p class="muted">{t('history.saveFirst')}</p>}
+      </div>
       {errors.save && (
         <p class="error" role="alert" data-role="form-error">
           {t(errors.save)}

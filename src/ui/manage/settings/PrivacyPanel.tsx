@@ -21,7 +21,7 @@ export function PrivacyPanel({ t, settings, save }: PanelProps) {
       return;
     }
     if (toolbarPopup) {
-      void openTaskWindow('settings', { panel: 'privacy' }).catch(() => setDenied(true));
+      void openTaskWindow('settings/input', { panel: 'privacy' }).catch(() => setDenied(true));
       return;
     }
     void chrome.permissions.request({ permissions: ['clipboardRead'] }).then(
@@ -109,11 +109,13 @@ export function PrivacyPanel({ t, settings, save }: PanelProps) {
         <input
           type="checkbox"
           data-role="settings-suggestions"
+          aria-describedby="settings-suggestions-note"
           checked={settings.suggestionsEnabled}
           onChange={(e) => void toggleSuggestions(e.currentTarget.checked)}
         />
         <span>{t('settings.suggestions')}</span>
       </label>
+      <p class="muted indent" id="settings-suggestions-note">{t('settings.suggestions.note')}</p>
       <label class="check switch">
         <input
           type="checkbox"

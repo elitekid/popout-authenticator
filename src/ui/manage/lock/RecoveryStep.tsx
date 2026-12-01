@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useState } from 'preact/hooks';
 import { loadSettings } from '../../../store/settings';
 import { useScreenContext } from '../../shared/screen-context';
 import type { useT } from '../../shared/use-t';
@@ -25,6 +25,21 @@ export function RecoveryStep({ t, code, onDone, savedConfirmation = false }: {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const { toolbarPopup } = useScreenContext();
+
+  // 코드를 보이는 동안 관리 목차를 막고(manage/App.tsx 가 받는다), 창을 닫으려 하면 경고한다.
+  // 화면에 그려지기 전에 걸어 첫 표시 순간의 틈을 없앤다.
+  useLayoutEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.dispatchEvent(new CustomEvent('manage-nav-lock', { detail: true }));
+    window.addEventListener('beforeunload', warn);
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      window.dispatchEvent(new CustomEvent('manage-nav-lock', { detail: false }));
+    };
+  }, []);
 
   const copy = () => {
     void navigator.clipboard

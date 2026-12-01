@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { AccountDraft } from '../../../core/account';
 import { CorruptVaultError, WrongSecretError } from '../../../core/crypto/errors';
 import type { ImportMeta } from '../../../core/import/types';
@@ -6,6 +6,7 @@ import { LockedError } from '../../../store/errors';
 import { buildRawCopy, isRawCopy, openRawCopy, replaceWithRawCopy } from '../../../store/recover';
 import { addDrafts, createVault, loadAccounts, readVaultFile } from '../../../store/vault';
 import type { useT } from '../../shared/use-t';
+import { FileDrop } from '../../shared/FileDrop';
 import { downloadText, today } from './download';
 
 type T = ReturnType<typeof useT>;
@@ -61,6 +62,8 @@ export function RawImport({ t, showSave }: { t: T; showSave: boolean }) {
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // 파일을 받은 순간부터 가져오기가 끝날 때까지 다음 파일·비밀번호를 받지 않는다(상태 갱신 전 연이은 끌어 넣기 포함).
+  const running = useRef(false);
 
   const open = async (text: string, pw?: string) => {
     setBusy(true);
@@ -124,39 +127,52 @@ export function RawImport({ t, showSave }: { t: T; showSave: boolean }) {
   const onFile = async (input: HTMLInputElement) => {
     const file = input.files?.[0];
     input.value = '';
-    if (!file) return;
+    if (!file || running.current) return;
+    running.current = true;
+    // 읽는 동안에도 파일 칸을 막아, 다른 파일 이름이 대신 보이지 않게 한다.
+    setBusy(true);
+    // 새 파일을 받으면 앞 파일의 비밀번호 물음을 바로 걷어, 앞 파일 비밀번호가 새 파일에 쓰이지 않게 한다.
+    setPending(null);
     setPassword('');
     try {
       await open(await file.text());
     } catch {
       setError('backup.raw.error');
+      setBusy(false);
+    } finally {
+      running.current = false;
     }
   };
 
-  const submit = (e: Event) => {
+  const submit = async (e: Event) => {
     e.preventDefault();
-    if (busy || !pending || password === '') return;
+    if (running.current || !pending || password === '') return;
+    running.current = true;
     const pw = password;
     setPassword('');
-    void open(pending.text, pw);
+    try {
+      await open(pending.text, pw);
+    } finally {
+      running.current = false;
+    }
   };
 
   return (
     <section class="backup-raw" data-role="raw">
       <h2>{t('backup.raw.title')}</h2>
       {showSave && <RawSave t={t} />}
-      <label>
+      <div>
         <span>{t('backup.raw.import')}</span>
-        <input
-          type="file"
+        <FileDrop
           accept=".json,application/json"
           data-role="raw-file"
           disabled={busy}
-          onChange={(e) => void onFile(e.currentTarget)}
+          aria-label={t('backup.raw.import')}
+          onInputChange={onFile}
         />
-      </label>
+      </div>
       {pending && (
-        <form class="backup-ask" data-role="raw-ask" onSubmit={submit}>
+        <form class="backup-ask" data-role="raw-ask" onSubmit={(e) => void submit(e)}>
           <label>
             <span>{t('backup.raw.password')}</span>
             <input

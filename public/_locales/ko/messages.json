@@ -12,13 +12,13 @@
     "message": "팝업 열기"
   },
   "cmdQuickFill": {
-    "message": "이 페이지에 인증 코드 넣기"
+    "message": "이 페이지에 인증 코드 입력"
   },
   "cmdScanQr": {
-    "message": "화면의 QR 코드 읽기"
+    "message": "화면에서 QR 코드 스캔"
   },
   "cmdAutofill": {
-    "message": "사이트에 맞는 계정의 코드 넣기"
+    "message": "사이트에 맞는 계정의 코드 입력"
   },
   "cmdHideCodes": {
     "message": "코드 가리기·보이기"
@@ -30,7 +30,7 @@
     "message": "별도 창으로 열기"
   },
   "menuQuickFill": {
-    "message": "인증 코드 넣기"
+    "message": "인증 코드 입력"
   },
   "menuQuickCopy": {
     "message": "이 사이트 인증 코드 복사"
@@ -74,6 +74,6 @@
     "message": "계정을 골라 주세요."
   },
   "fieldFillButton": {
-    "message": "코드 넣기"
+    "message": "코드 입력"
   }
 }

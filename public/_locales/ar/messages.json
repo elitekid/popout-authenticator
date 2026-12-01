@@ -4,7 +4,7 @@
   "appDesc": { "message": "مصادِق 2FA لمتصفحك. يولّد رموزًا لمرة واحدة، ويُفتح كنافذة منبثقة أو نافذة منفصلة." },
   "cmdExecuteAction": { "message": "فتح النافذة المنبثقة" },
   "cmdQuickFill": { "message": "إدخال رمز 2FA في هذه الصفحة" },
-  "cmdScanQr": { "message": "قراءة رمز QR من الشاشة" },
+  "cmdScanQr": { "message": "مسح رمز QR على الشاشة" },
   "cmdAutofill": { "message": "إدخال رمز الحساب الأكثر مطابقة" },
   "cmdHideCodes": { "message": "إخفاء الرموز أو إظهارها" },
   "cmdOpenWindow": { "message": "فتح في نافذة منفصلة" },

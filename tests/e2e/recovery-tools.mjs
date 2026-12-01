@@ -37,7 +37,7 @@ export async function runRecoveryToolsScenario(session, screenshotDir) {
   page.on('pageerror', (error) => problems.push(`recovery pageerror: ${error.message}`));
   try {
     await sizePage(page, { width: 400, height: 700 });
-    await page.goto(`${origin}/manage.html?compact=1#backup`, { waitUntil: session.navigationWait ?? 'load' });
+    await page.goto(`${origin}/manage.html?compact=1#backup/import`, { waitUntil: session.navigationWait ?? 'load' });
     const accounts = [account('Alpha'), account('Bravo', Buffer.from('12345678901234567890')), account('Charlie', Buffer.from('12345678901234567890123456789012')),
       ...Array.from({ length: 9 }, (_, i) => account(`Fake${i}`))];
     const vault = await makeNoneVault(accounts);
@@ -131,6 +131,7 @@ export async function runRecoveryToolsScenario(session, screenshotDir) {
     const listScroll = await page.$eval('.popup-list', (e) => { e.scrollTop = 100; return e.scrollTop; });
     // 메뉴 단추 클릭에 따른 자동 스크롤을 피하려고 이미 보이는 Charlie에서 기록에 들어갔다 뒤로 돌아온다.
     await page.click('[data-account-id="Charlie"] [data-role="more"]');
+    await page.click('[data-account-id="Charlie"] [data-role="menu-more"]');
     const beforeHistoryScroll = await page.$eval('.popup-list', (e) => e.scrollTop);
     assert.ok(listScroll > 0);
     await page.click('[data-role="menu-history"]');
@@ -141,6 +142,7 @@ export async function runRecoveryToolsScenario(session, screenshotDir) {
     await page.$eval('.popup-list', (e) => { e.scrollTop = 0; });
     await page.evaluate(() => new Promise(requestAnimationFrame));
     await page.click('[data-account-id="Alpha"] [data-role="more"]');
+    await page.click('[data-account-id="Alpha"] [data-role="menu-more"]');
     await page.click('[data-role="menu-history"]');
     await page.waitForSelector('[data-role="history-entry"]');
     assert.equal(await page.$$eval('[data-role="history-entry"]', (els) => els.length), 10);
@@ -195,7 +197,7 @@ export async function runRecoveryToolsScenario(session, screenshotDir) {
       await chrome.storage.session.set({ vaultKey: unlockedKey, unlockedAt: Date.now() });
       await chrome.storage.local.set({ vault: { ...restored, lock: 'password', wrappedKeys: [] } });
     }, { restored, unlockedKey });
-    await page.goto(`${origin}/manage.html?compact=1#backup`, { waitUntil: session.navigationWait ?? 'load' });
+    await page.goto(`${origin}/manage.html?compact=1#backup/import`, { waitUntil: session.navigationWait ?? 'load' });
     await uploadFixture((await page.waitForSelector('[data-role="compare-file"]')), backupPath, session);
     await page.waitForSelector('[data-role="compare-results"]');
     await page.evaluate(() => chrome.storage.session.remove('vaultKey'));

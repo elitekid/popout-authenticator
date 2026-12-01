@@ -4,6 +4,7 @@ import type { ImportFailure, ImportMeta } from '../../../core/import';
 import { decodeQrAll, isAuthenticatorQr, isMicrosoftQr } from '../../../core/qr';
 import { parseLinks } from '../../../core/uri';
 import { CameraScanner } from '../../shared/CameraScanner';
+import { FileDrop } from '../../shared/FileDrop';
 import { fileToRgba } from '../../shared/qr-image';
 import type { useT } from '../../shared/use-t';
 import { openTaskWindow, useScreenContext } from '../../shared/screen-context';
@@ -75,37 +76,40 @@ export function QrPanel({ t, busy, onBatch, onScanned, onCameraStart, onCameraSt
 
   return (
     <div class="add-panel plain">
-      <div
-        class={`qr-drop${over ? ' over' : ''}`}
-        data-role="qr-drop"
-        onDragOver={(e) => {
-          e.preventDefault();
-          setOver(true);
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setOver(false);
-          void readImages(Array.from(e.dataTransfer?.files ?? []));
-        }}
-      >
-        <p>{t('add.qr.hint')}</p>
-        <label>
-          {!toolbarPopup && <span>{t('add.qr.file')}</span>}
-          {toolbarPopup ? <button type="button" data-role="qr-file-window" onClick={continueInWindow}>{t('add.qr.file')}</button> : <input
-            type="file"
-            multiple
-            accept="image/*"
-            data-role="qr-file-input"
-            disabled={busy || reading}
-            onChange={(e) => {
-              const input = e.currentTarget;
-              const files = Array.from(input.files ?? []);
-              input.value = '';
-              void readImages(files);
+      <div>
+        <strong>{t('add.qr.imageFile')}</strong>
+        {toolbarPopup ? (
+          <div
+            class={`qr-drop${over ? ' over' : ''}`}
+            data-role="qr-drop"
+            onDragOver={(e) => {
+              e.preventDefault();
+              setOver(true);
             }}
-          />}
-        </label>
+            onDragLeave={() => setOver(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setOver(false);
+              void readImages(Array.from(e.dataTransfer?.files ?? []));
+            }}
+          >
+            <p>{t('add.qr.hint')}</p>
+            <button type="button" data-role="qr-file-window" disabled={busy || reading} onClick={continueInWindow}>
+              {t('add.qr.file')}
+            </button>
+          </div>
+        ) : (
+          <FileDrop
+            accept="image/*"
+            multiple
+            data-role="qr-file-input"
+            dropRole="qr-drop"
+            aria-label={t('add.qr.file')}
+            hint={t('add.qr.pasteImage')}
+            disabled={busy || reading}
+            onFiles={readImages}
+          />
+        )}
       </div>
       <button
         type="button"
@@ -117,7 +121,7 @@ export function QrPanel({ t, busy, onBatch, onScanned, onCameraStart, onCameraSt
           setCamera(true);
         }}
       >
-        {t('add.qr.camera')}
+        {t('add.qr.scanCamera')}
       </button>
       <button
         type="button"
@@ -135,7 +139,7 @@ export function QrPanel({ t, busy, onBatch, onScanned, onCameraStart, onCameraSt
           );
         }}
       >
-        {t('add.qr.display')}
+        {t('add.qr.scanScreen')}
       </button>
       {windowFailed && <p class="error" role="alert">{t('add.error.save')}</p>}
       {camera && <CameraScanner onFound={onScanned} onClose={() => { setCamera(false); onCameraStop(); }} />}

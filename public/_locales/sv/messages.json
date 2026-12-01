@@ -4,7 +4,7 @@
   "appDesc": { "message": "2FA-autentiserare för din webbläsare. Skapar engångskoder och öppnas som popup eller separat fönster." },
   "cmdExecuteAction": { "message": "Öppna popupen" },
   "cmdQuickFill": { "message": "Fyll i 2FA-koden på den här sidan" },
-  "cmdScanQr": { "message": "Skanna en QR-kod på skärmen" },
+  "cmdScanQr": { "message": "Skanna QR-kod på skärmen" },
   "cmdAutofill": { "message": "Fyll i koden för det bäst matchande kontot" },
   "cmdHideCodes": { "message": "Dölj eller visa koder" },
   "cmdOpenWindow": { "message": "Öppna i ett separat fönster" },

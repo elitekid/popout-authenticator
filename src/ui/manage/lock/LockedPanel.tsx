@@ -3,6 +3,7 @@ import { WrongSecretError } from '../../../core/crypto/errors';
 import { supportsPasskeys } from '../../../core/browser';
 import { changePassword, disableLock, isLocked, lockNow, replaceRecoveryCode } from '../../../store/lock';
 import { NO_POLICY, onPolicyChanged, passwordMeetsPolicy, readPolicy, type Policy } from '../../../store/policy';
+import { onCodeProtectionChanged, readCodeProtection } from '../../../store/code-access';
 import { newRecoveryCode } from '../../../core/crypto/recovery';
 import { reauthenticate } from '../../shared/reauth';
 import type { useT } from '../../shared/use-t';
@@ -222,13 +223,18 @@ function NewRecovery({ t, onCode }: { t: T; onCode: RecoveryHandler }) {
   );
 }
 
+// 칸마다 기다릴 패널 비트: lock 칸은 자동 잠금(1)·입력 전 인증 읽기(8), access 칸은 패스키(2)·입력 전 인증 패널(4).
+const READY_BITS = { lock: 1 | 8, access: 2 | 4 } as const;
+
 export function LockedPanel({
   t,
+  part,
   credIds,
   onRecoveryCode,
   onSetup,
 }: {
   t: T;
+  part: 'lock' | 'access';
   credIds: string[];
   onRecoveryCode: RecoveryHandler;
   onSetup: () => void;
@@ -241,16 +247,45 @@ export function LockedPanel({
   const passkeyReady = useCallback(() => setReadyPanels((value) => value | 2), []);
   const codeAccessReady = useCallback(() => setReadyPanels((value) => value | 4), []);
   const protectionChanged = useCallback((value: boolean) => setCodeProtection(value), []);
-  const ready = policy !== null && readyPanels === 7;
+  const need = READY_BITS[part];
+  const ready = (part === 'access' || policy !== null) && (readyPanels & need) === need;
 
   useEffect(() => {
+    if (part !== 'lock') return;
     let alive = true;
     const refresh = () => void readPolicy().then((next) => alive && setPolicy(next));
     refresh();
     // 열려 있는 동안 enforcePassword 가 바뀌면 잠금 끄기 칸을 바로 맞춘다.
     const off = onPolicyChanged(refresh);
     return () => { alive = false; off(); };
-  }, []);
+  }, [part]);
+
+  // lock 칸에는 CodeAccessPanel 이 없으니 같은 저장소 함수로 직접 읽고, 바뀜도 같은 방식으로 하나만 감시한다.
+  // 읽지 못하면 null 로 두어 잠금 끄기를 막은 채(codeProtection !== false) 화면만 연다.
+  useEffect(() => {
+    if (part !== 'lock') return;
+    let alive = true;
+    let sequence = 0;
+    const off = onCodeProtectionChanged((value) => {
+      sequence++;
+      if (alive) setCodeProtection(value);
+    });
+    const mine = sequence;
+    void readCodeProtection().then((value) => {
+      if (alive && sequence === mine) setCodeProtection(value);
+    }, () => undefined).finally(() => { if (alive) setReadyPanels((value) => value | 8); });
+    return () => { alive = false; off(); };
+  }, [part]);
+
+  if (part === 'access') return (
+    <>
+      {!ready && <div class="screen-loading" role="status">{t('popup.loading')}</div>}
+      <div class="lock-panels" hidden={!ready}>
+        <PasskeyPanel t={t} credIds={credIds} onReady={passkeyReady} codeProtection={codeProtection !== false} />
+        <CodeAccessPanel t={t} credIds={credIds} onReady={codeAccessReady} onProtectionChanged={protectionChanged} onSetup={onSetup} />
+      </div>
+    </>
+  );
 
   return (
     <>
@@ -266,12 +301,21 @@ export function LockedPanel({
             {t('lock.now')}
           </button>
         </section>
+        <p class="muted" data-role="lock-methods">
+          {t('lock.methods.hint')} <a href="#security/access" data-role="lock-methods-link">{t('sub.security.access')}</a>
+        </p>
         <TimingPanel t={t} onReady={timingReady} />
-        <PasskeyPanel t={t} credIds={credIds} onReady={passkeyReady} codeProtection={codeProtection !== false} />
-        <CodeAccessPanel t={t} credIds={credIds} onReady={codeAccessReady} onProtectionChanged={protectionChanged} onSetup={onSetup} />
-        <ChangeForm t={t} />
-        <NewRecovery t={t} onCode={onRecoveryCode} />
-        {policy !== null && !policy.enforcePassword && <DisableForm t={t} codeProtection={codeProtection !== false} />}
+        <details data-role="lock-credentials">
+          <summary>{t('lock.credentials.summary')}</summary>
+          <ChangeForm t={t} />
+          <NewRecovery t={t} onCode={onRecoveryCode} />
+        </details>
+        {policy !== null && !policy.enforcePassword && (
+          <details class="danger-zone" data-role="lock-danger-zone">
+            <summary>{t('lock.disable.title')}</summary>
+            <DisableForm t={t} codeProtection={codeProtection !== false} />
+          </details>
+        )}
       </div>
     </>
   );

@@ -109,7 +109,7 @@ async function seed(browser, origin, lang) {
   }, vault, lang);
 }
 
-// 팝업이 지금 탭을 가짜 로그인 주소로 보게 한다(그 사이트 계정에 '넣기' 단추가 붙는다).
+// 팝업이 지금 탭을 가짜 로그인 주소로 보게 한다(그 사이트 계정에 '코드 입력' 단추가 붙는다).
 function stubActiveTab(url) {
   if (!globalThis.chrome?.tabs) return;
   chrome.tabs.query = async () => [{ id: 1, windowId: 1, index: 0, active: true, url, title: 'Acme Mail' }];
@@ -143,9 +143,9 @@ async function captureRaw(session, lang) {
   raw.window = await shoot(browser, `${origin}/window.html`, { height: 600, fresh: 20, before: listReady });
   raw.sidepanel = await shoot(browser, `${origin}/sidepanel.html`, { width: 360, height: 640, fresh: 12, before: listReady });
   raw.addQr = await shoot(browser, `${origin}/manage.html?compact=1&tab=qr#add`, { height: 420 });
-  // 잠금: 가짜 비밀번호로 켜고 복구 코드 확인을 마친 화면.
-  raw.lock = await shoot(browser, `${origin}/manage.html?compact=1#lock`, {
-    height: 1400, until: '[data-role="passkeys"]',
+  // 잠금: 가짜 비밀번호로 켜고 복구 코드 확인을 마친 화면(보안 › 금고 잠금).
+  raw.lock = await shoot(browser, `${origin}/manage.html?compact=1#security/lock`, {
+    height: 1400, until: '[data-role="lock-credentials"]',
     before: async (page) => {
       await page.waitForSelector('[data-role="lock-password"]', { visible: true });
       await page.type('[data-role="lock-password"]', FAKE_PASSWORD);
@@ -161,10 +161,13 @@ async function captureRaw(session, lang) {
     },
   });
   // 잠금을 켠 뒤라 동기화 칸이 암호화 동기화 상태로 보인다.
-  const display = `${origin}/manage.html?compact=1&panel=privacy#settings`;
-  raw.sync = await shoot(browser, display, { selector: '[data-role="settings-sync-box"]', height: 2400 });
-  raw.clock = await shoot(browser, display, { selector: '[data-role="clock"]', height: 2400 });
-  raw.export = await shoot(browser, `${origin}/manage.html?compact=1#backup`, { selector: '[data-role="export"]' });
+  raw.sync = await shoot(browser, `${origin}/manage.html?compact=1#settings/sync`, { selector: '[data-role="settings-sync-box"]', height: 2400 });
+  raw.clock = await shoot(browser, `${origin}/manage.html?compact=1#settings/input`, {
+    selector: '[data-role="clock"]', height: 2400,
+    // 여는 순간 시간 확인이 돌아 '확인 중'이 보인다. 결과가 나올 때까지 기다린다.
+    before: (p) => p.waitForFunction(() => !['checking', 'unknown', undefined].includes(document.querySelector('[data-role="clock-status"]')?.dataset.state), { timeout: 20000 }).catch(() => {}),
+  });
+  raw.export = await shoot(browser, `${origin}/manage.html?compact=1#backup/export`, { selector: '[data-role="export"]' });
   // 잠긴 팝업: 풀린 열쇠만 지운다.
   await inExtension(browser, origin, () => chrome.storage.session.remove(['vaultKey', 'unlockedAt']));
   raw.locked = await shoot(browser, `${origin}/popup.html`, { height: 600 });
@@ -172,7 +175,7 @@ async function captureRaw(session, lang) {
     await fs.mkdir(path.join(DEBUG, lang), { recursive: true });
     for (const [k, v] of Object.entries(raw)) await fs.writeFile(path.join(DEBUG, lang, `${k}.png`), v);
   }
-  if (!/^\d{6}$/.test(code)) throw new Error(`넣기 장면 코드를 못 읽음: ${JSON.stringify(code)}`);
+  if (!/^\d{6}$/.test(code)) throw new Error(`코드 입력 장면 코드를 못 읽음: ${JSON.stringify(code)}`);
   return { raw, code };
 }
 
@@ -200,9 +203,9 @@ const TEXT = {
     window: '팝업 인증 도구',
     scenes: [
       ['01-codes', '클릭 한 번으로 2단계 인증 코드', '코드를 누르면 바로 복사됩니다. 아이콘·그룹·검색·이름순으로 깔끔하게 정리됩니다.'],
-      ['02-fill', '로그인 화면에 코드를 바로 넣기', '지금 보고 있는 사이트의 계정을 먼저 알려 드립니다.'],
+      ['02-fill', '로그인 화면에 코드를 바로 입력', '지금 보고 있는 사이트의 계정을 먼저 알려 드립니다.'],
       ['03-window', '별도 창이나 사이드 패널로 열기', '작업하는 동안 코드를 옆에 띄워 둘 수 있습니다.'],
-      ['04-add', '몇 초 만에 계정 추가', '화면·다른 앱·카메라로 QR 코드를 읽고, 링크나 백업 파일로 가져올 수 있습니다.'],
+      ['04-add', '몇 초 만에 계정 추가', '화면·다른 앱·카메라로 QR 코드를 스캔하고, 링크나 백업 파일로 가져올 수 있습니다.'],
       ['05-lock', '비밀번호와 패스키로 잠금', '계정은 암호화해 보관하고, 쓰지 않으면 자동으로 잠깁니다.'],
       ['06-backup', '백업, 암호화 동기화, 시간 확인', '암호화 백업을 만들고, 브라우저끼리 동기화하고, 시계가 틀리면 알려 드립니다.'],
     ],

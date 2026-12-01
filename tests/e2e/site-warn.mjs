@@ -117,7 +117,7 @@ export async function runSiteWarnScenario(session) {
     }
     if (await ui.$('[data-role="mismatch"]')) problems.push('경고와 평소 확인이 함께 보임');
     const fillCancel = await ui.$eval('[data-role="site-warn-cancel"]', (el) => el.textContent).catch(() => '');
-    if (!/fill|넣지/i.test(fillCancel)) problems.push(`넣기 경고의 취소 문구가 넣기용이 아님: ${fillCancel}`);
+    if (!/fill|입력/i.test(fillCancel)) problems.push(`넣기 경고의 취소 문구가 넣기용이 아님: ${fillCancel}`);
     await ui.click('[data-role="site-warn-confirm"]');
     await ui.waitForSelector('[data-role="mismatch"]', { timeout: 5000 }).catch(() => undefined);
     if (!(await ui.$('[data-role="mismatch"]'))) problems.push('진짜를 고른 뒤 평소 확인(기억·이번만)이 뜨지 않음');
@@ -127,7 +127,7 @@ export async function runSiteWarnScenario(session) {
     step = '(d)';
     // (d) 설정에서 끄면 경고하지 않고, 보안 점검이 켜기를 권한다.
     await manage.evaluate(() => chrome.storage.local.remove('siteWarnTrusted'));
-    await manage.goto(`${origin}/manage.html#settings`, { waitUntil: 'load' });
+    await manage.goto(`${origin}/manage.html#settings/input`, { waitUntil: 'load' });
     await manage.bringToFront();
     await manage.waitForSelector('[data-role="settings-site-warn"]', { timeout: 10000 });
     if (!(await manage.$eval('[data-role="settings-site-warn"]', (el) => el.checked))) problems.push('가짜 사이트 경고가 기본으로 켜져 있지 않음');
@@ -136,7 +136,9 @@ export async function runSiteWarnScenario(session) {
     await wait(500);
     const saved = await manage.evaluate(async () => (await chrome.storage.local.get('settings')).settings?.siteWarnEnabled);
     if (saved !== false) problems.push(`스위치를 꺼도 설정이 저장되지 않음: ${saved}`);
-    if (!(await manage.$('[data-role="advisor-item"][data-id="siteWarn"]'))) problems.push('경고를 껐는데 보안 점검 권고가 없음');
+    // 1.0.6: 권장 작업은 계정 목록 위 띠에 있다.
+    await manage.goto(`${origin}/manage.html#accounts/list`, { waitUntil: 'load' });
+    if (!(await manage.waitForSelector('[data-role="advisor-item"][data-id="siteWarn"]', { timeout: 5000 }).catch(() => null))) problems.push('경고를 껐는데 보안 점검 권고가 없음');
     await page.goto(at('githuh.com'), { waitUntil: 'load' });
     await page.bringToFront();
     await wait(300);

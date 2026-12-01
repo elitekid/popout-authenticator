@@ -117,12 +117,10 @@ export async function runBackupScenario(session) {
     const add = await browser.newPage();
     pages.push(add);
     add.on('pageerror', (err) => problems.push(`backup add pageerror: ${err.message}`));
-    await add.goto(`${origin}/manage.html#add`, { waitUntil: session.navigationWait ?? 'load' });
+    await add.goto(`${origin}/manage.html#backup/import`, { waitUntil: session.navigationWait ?? 'load' });
     await focusPage(add);
-    await add.waitForSelector('[data-section="add"] .add-tabs', { timeout: 10000 });
 
     const startedAt = Date.now();
-    await add.click('[data-role="tab-file"]');
     const input = await add.waitForSelector('[data-role="file-input"]', { timeout: 5000 });
     await uploadFixture(input, backup, session);
     await add.waitForSelector('[data-role="password"]', { timeout: 10000 });

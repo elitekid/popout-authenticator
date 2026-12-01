@@ -4,7 +4,7 @@
   "appDesc": { "message": "Avoimen lähdekoodin 2FA-todennussovellus. Kertakoodit ponnahdusikkunassa, ikkunassa tai sivupaneelissa, salasanalukitus ja tuonti." },
   "cmdExecuteAction": { "message": "Avaa ponnahdusikkuna" },
   "cmdQuickFill": { "message": "Täytä 2FA-koodi tälle sivulle" },
-  "cmdScanQr": { "message": "Skannaa näytöllä oleva QR-koodi" },
+  "cmdScanQr": { "message": "Skannaa QR-koodi näytöltä" },
   "cmdAutofill": { "message": "Täytä parhaiten vastaavan tilin koodi" },
   "cmdHideCodes": { "message": "Piilota tai näytä koodit" },
   "cmdOpenWindow": { "message": "Avaa erillisessä ikkunassa" },

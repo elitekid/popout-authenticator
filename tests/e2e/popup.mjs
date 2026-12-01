@@ -160,10 +160,10 @@ export async function runPopupScenario(session) {
     // 설정의 잠금·백업·휴지통도 새 탭 없이 열리고 뒤로 돌아온다.
     await page.click('[data-role="settings-menu"]');
     await waitScreen('settings');
-    for (const section of ['lock', 'backup', 'trash']) {
-      await page.click(`[data-role="screen-${section}"]`);
-      await waitScreen(section);
-      await page.waitForSelector(`${screen(section)} [data-section="${section}"]`, {
+    for (const [group, sub, section] of [['security', 'lock', 'lock'], ['backup', 'export', 'backup'], ['accounts', 'trash', 'trash']]) {
+      await page.click(`[data-role="screen-${group}-${sub}"]`);
+      await waitScreen(group);
+      await page.waitForSelector(`${screen(group)} [data-section="${section}"]`, {
         visible: true,
         timeout: 10000,
       });
@@ -278,8 +278,8 @@ export async function runPopupScenario(session) {
 
     // 설정 정보 카드: 버전이 보이고 '업데이트 내역' 단추가 내역을 그 자리에서 펼친다.
     await third.click('[data-role="settings-menu"]');
-    await third.waitForSelector('[data-role="screen-display"]', { visible: true, timeout: 10000 });
-    await third.click('[data-role="screen-display"]');
+    await third.waitForSelector('[data-role="screen-settings-about"]', { visible: true, timeout: 10000 });
+    await third.click('[data-role="screen-settings-about"]');
     const versionShown = await third
       .waitForSelector('[data-role="settings-info"] [data-role="settings-version"]', { visible: true, timeout: 10000 })
       .then(() => true)

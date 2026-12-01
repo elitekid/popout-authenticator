@@ -71,7 +71,7 @@
         <tr><th scope="col">Way</th><th scope="col">Where you start it</th><th scope="col">Picks the account</th></tr>
       </thead>
       <tbody>
-        <tr><th scope="row">Popup</th><td data-label="Where you start it">"Fill" next to the suggested account, or "Fill on this page" in an account's menu</td><td data-label="Picks the account">You</td></tr>
+        <tr><th scope="row">Popup</th><td data-label="Where you start it">"Fill code" next to the suggested account, or "Fill code on this page" in an account's menu</td><td data-label="Picks the account">You</td></tr>
         <tr><th scope="row">Right-click menu</th><td data-label="Where you start it">Right-click a text field → "Fill 2FA code"</td><td data-label="Picks the account">Popout, from the saved sites</td></tr>
         <tr><th scope="row">Shortcut</th><td data-label="Where you start it"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> (Mac: <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>)</td><td data-label="Picks the account">Popout, from the saved sites</td></tr>
         <tr><th scope="row">Field button</th><td data-label="Where you start it">"Fill code" button beside the code field</td><td data-label="Picks the account">Popout, from the accounts you turned it on for</td></tr>
@@ -87,27 +87,27 @@
   <ul>
     <li>To add one by hand: open the account's "⋯" menu → "Edit", type addresses in "Site addresses (separate with commas or new lines)", then select "Save".</li>
     <li>When you copy a code on a site that is not saved for that account, Popout asks "Remember this account for example.com?" (with the site you are on). Select "Remember" to save it, or "No".</li>
-    <li>If you fill on a site that is not saved, Popout asks first: "Remember and fill", "Fill once" or "Cancel". "Fill once" fills but never auto-submits.</li>
+    <li>If you fill on a site that is not saved, Popout asks first: "Save address and fill code", "Fill code once" or "Cancel". "Fill code once" fills but never auto-submits.</li>
   </ul>
   <h3>Site access in the browser</h3>
   <p>Popout does not keep access to all websites. It gets access in these ways:</p>
   <ul>
     <li>Selecting the toolbar icon, using the right-click item, or pressing the shortcut gives access to that one tab for that action.</li>
-    <li>In a separate window or side panel, the browser may need your approval for the site. Popout then shows a button such as "Allow filling on example.com". If you decline, you see "The code was not filled because site access was not allowed."</li>
+    <li>In a separate window or side panel, the browser may need your approval for the site. Popout then shows a button such as "Allow code filling on example.com". If you decline, you see "The code was not filled because site access was not allowed."</li>
     <li>The field button asks for access to the sites you save for it (see below).</li>
   </ul>
   <div class="card note">
-    <p>Auto-submit is on by default. Turn it off in Settings → "Copying and privacy" → "Automatically confirm after filling a code". It presses the only confirmation button of a code-only form, and only on saved sites. It never applies to "Fill once" or to filling on copy.</p>
+    <p>Auto-submit is on by default. Turn it off in Settings → "Copy &amp; fill" → "Automatically confirm after filling a code". It presses the only confirmation button of a code-only form, and only on saved sites. It never applies to "Fill code once" or to filling on copy.</p>
   </div>
 
   <h2 id="popup">Fill from the popup</h2>
   <ol>
     <li>Open the sign-in page and wait for the code field.</li>
-    <li>Select the Popout icon in the toolbar. The account that matches the site shows a "Fill" button.</li>
-    <li>Select "Fill". On success you see "Code filled." and the popup closes.</li>
+    <li>Select the Popout icon in the toolbar. The account that matches the site shows a "Fill code" button.</li>
+    <li>Select "Fill code". On success you see "Code filled." and the popup closes.</li>
   </ol>
-  <p>If no account shows "Fill", open the "⋯" menu of the account you want and choose "Fill on this page". Suggestions can be turned off in Settings with "Suggest accounts for sites (turning off clears site usage history)".</p>
-  <p>In a separate window or side panel, the row button needs the optional tabs permission. Popout asks "Let suggestions follow the tab you switch to?" with "Allow" and "Dismiss". Without it, use "Fill on this page" in the menu. See <a href="../open-and-organize/" data-keep-utm>Popup, separate window, and side panel</a>.</p>
+  <p>If no account shows "Fill code", open the "⋯" menu of the account you want and choose "Fill code on this page". Suggestions can be turned off in Settings → "Copy &amp; fill" with "Suggest accounts by site" (turning it off deletes the site usage history).</p>
+  <p>In a separate window or side panel, the row button needs the optional tabs permission. Popout asks "Let suggestions follow the tab you switch to?" with "Allow" and "Dismiss". Without it, use "Fill code on this page" in the menu. See <a href="../open-and-organize/" data-keep-utm>Popup, separate window, and side panel</a>.</p>
   <p class="ver"><strong>1.0.1</strong> From version 1.0.1, a fill still finishes after the browser's site-access prompt closes the popup.</p>
 
   <h2 id="menu">Fill from the right-click menu</h2>
@@ -129,7 +129,7 @@
   </ul>
   <p>Find Popout Authenticator in the list and set the keys you want.</p>
   <h3>Copy codes from anywhere</h3>
-  <p>In Chrome, Edge, and Whale, global shortcuts copy the codes of your first three important (starred) accounts, even while the browser is in the background. No keys are set at first, so other apps keep their shortcuts. Set the keys in Settings → "Shortcut settings", and set the scope to Global to use them while the browser is in the background. Settings shows the keys currently assigned.</p>
+  <p>In Chrome, Edge, and Whale, global shortcuts copy the codes of your first three important (starred) accounts, even while the browser is in the background. No keys are set at first, so other apps keep their shortcuts. Set the keys in Settings → "Display" → "Shortcut settings", and set the scope to Global to use them while the browser is in the background. Settings shows the keys currently assigned.</p>
 
   <h2 id="button">The button next to the code field</h2>
   <p>On sites you choose, a small "Fill code" button appears beside the code field. Select it to fill. It never fills by itself, and at most three buttons show on a page.</p>
@@ -137,26 +137,26 @@
   <ol>
     <li>Open the account's "⋯" menu → "Edit".</li>
     <li>Enter the site in "Site addresses (separate with commas or new lines)". Use only the site's address, for example <code>github.com</code>.</li>
-    <li>Turn on "Fill codes on manually specified sites".</li>
+    <li>Turn on "Show fill button on specified sites".</li>
     <li>Select "Save" and allow site access in the browser prompt. If you decline, you see "Site access was not allowed, so the button stays off."</li>
   </ol>
   <h3>Turn it on for known services</h3>
-  <p>In Settings → "Fill codes on websites", turn on "Recognize known services automatically". This covers GitHub, GitLab, Google, Cloudflare, Dropbox and JetBrains. Popout finds the account by service name. If you use the toolbar popup, Settings opens in a small window for the permission prompt.</p>
+  <p>In Settings → "Copy &amp; fill" → "Fill code on sites", turn on "Recognize known services automatically". This covers GitHub, GitLab, Google, Cloudflare, Dropbox and JetBrains. Popout finds the account by service name. If you use the toolbar popup, Settings opens in a small window for the permission prompt.</p>
   <h3>Turn it off</h3>
-  <p>Edit the account, turn off "Fill codes on manually specified sites", and select "Save". For known services, turn off "Recognize known services automatically". Site access that no other account needs is released.</p>
+  <p>Edit the account, turn off "Show fill button on specified sites", and select "Save". For known services, turn off "Recognize known services automatically". Site access that no other account needs is released.</p>
   <p class="ver"><strong>1.0.1</strong> From version 1.0.1, the button sits at the middle of the field and follows it when the page moves it down.</p>
 
   <h2 id="copy">Copy a code instead</h2>
   <p>Select an account in the popup to copy its code. "Copy next code" in the menu copies the following code of a timed account.</p>
   <ul>
-    <li>Settings → "Copying and privacy" → "Clear the clipboard after copying" clears the clipboard after the time you choose under "Clear after" (30 seconds, 1 minute, 2 minutes, or 5 minutes), if you copied nothing else in the meantime. It is off until you turn it on. It asks for the optional clipboard read permission. Safari does not support it.</li>
-    <li>"Also fill the input field when copying" fills the page too. It never auto-submits.</li>
+    <li>Settings → "Copy &amp; fill" → "Clear the clipboard after copying" clears the clipboard after the time you choose under "Clear after" (30 seconds, 1 minute, 2 minutes, or 5 minutes), if you copied nothing else in the meantime. It is off until you turn it on. It asks for the optional clipboard read permission. Safari does not support it.</li>
+    <li>"Fill code when copying" fills the page too. It never auto-submits.</li>
   </ul>
   <p>If Popout finds no field to fill, it copies the code and shows "Code copied. Paste it into the input field." on the page.</p>
   <p class="ver"><strong>1.0.1</strong> From version 1.0.1, a code copied because filling failed is also cleared from the clipboard when that setting is on.</p>
 
   <h2 id="verify">Device verification</h2>
-  <p>You can ask for a check with your registered device (fingerprint, PIN or similar) each time a code is filled. It is off by default and not available in Firefox. Set it up in the lock settings. See <a href="../lock-and-protect/" data-keep-utm>Lock and protect your accounts</a>.</p>
+  <p>You can ask for a check with your registered device (fingerprint, PIN or similar) each time a code is filled. It is off by default and not available in Firefox. Set it up in "Security" → "Code access &amp; passkeys" → "Verify before filling". See <a href="../lock-and-protect/" data-keep-utm>Lock and protect your accounts</a>.</p>
 
   <h2 id="types">HOTP, Steam and Battle.net</h2>
   <ul>

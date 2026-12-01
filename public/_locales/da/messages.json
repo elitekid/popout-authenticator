@@ -4,7 +4,7 @@
   "appDesc": { "message": "2FA-godkender med åben kildekode. Engangskoder i pop op, vindue eller sidepanel med adgangskodelås og import af sikkerhedskopier." },
   "cmdExecuteAction": { "message": "Åbn pop op-vinduet" },
   "cmdQuickFill": { "message": "Udfyld 2FA-koden på denne side" },
-  "cmdScanQr": { "message": "Scan en QR-kode på skærmen" },
+  "cmdScanQr": { "message": "Scan QR-kode på skærmen" },
   "cmdAutofill": { "message": "Udfyld koden for den bedst matchende konto" },
   "cmdHideCodes": { "message": "Skjul eller vis koder" },
   "cmdOpenWindow": { "message": "Åbn i et separat vindue" },

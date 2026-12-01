@@ -4,6 +4,7 @@ import type { CompareRequest, CompareResponse } from '../../../core/backup-compa
 import { loadAccounts, onVaultChanged } from '../../../store/vault';
 import { openTaskWindow, useScreenContext } from '../../shared/screen-context';
 import type { useT } from '../../shared/use-t';
+import { FileDrop } from '../../shared/FileDrop';
 
 type T = ReturnType<typeof useT>;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -134,15 +135,20 @@ export function ComparePanel({ t }: { t: T }) {
       <p class="muted">{t('backup.compare.description')}</p>
       {toolbarPopup ? (
         <button type="button" data-role="compare-window" onClick={() => {
-          void openTaskWindow('backup', { panel: 'compare' }).catch(() => setError('backup.compare.error'));
+          void openTaskWindow('backup/import', { panel: 'compare' }).catch(() => setError('backup.compare.error'));
         }}>{t('backup.compare.open')}</button>
       ) : (
         <>
-          <label>
+          <div>
             <span>{t('backup.compare.file')}</span>
-            <input type="file" accept=".json,.txt,application/json,text/plain" data-role="compare-file"
-              disabled={busy} onChange={(e) => onFile(e.currentTarget)} />
-          </label>
+            <FileDrop
+              accept=".json,.txt,application/json,text/plain"
+              data-role="compare-file"
+              disabled={busy}
+              aria-label={t('backup.compare.file')}
+              onInputChange={onFile}
+            />
+          </div>
           {pending !== null && (
             <form class="backup-ask" data-role="compare-ask" onSubmit={(e) => {
               e.preventDefault();

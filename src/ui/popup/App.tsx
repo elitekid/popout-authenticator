@@ -73,10 +73,11 @@ import { currentOpenName, type OpenName } from './open-name';
 import { remainingSeconds, effectivePeriod, useCodes, type CodePair } from './use-codes';
 import { ShareDialog } from './ShareDialog';
 import type { PopupRoute } from './PopupScreen';
+import { pushRoute } from './route-stack';
 import { lazy, Suspense } from 'preact/compat';
 const PopupScreen = lazy(() => import('./PopupScreen'));
 import { openTaskWindow } from '../shared/screen-context';
-import type { SectionId } from '../manage/sections';
+import type { SectionId, SubId } from '../manage/sections';
 
 type T = ReturnType<typeof useT>;
 type Phase = 'loading' | 'recover' | 'locked' | 'list' | 'error';
@@ -138,6 +139,7 @@ const ICONS = {
   more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   next: '<path d="M5 12h12"/><path d="m13 7 5 5-5 5"/>',
+  group: '<path d="M3 6h6l2 2h10v11H3z"/>',
   history: '<path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7M12 7v5l3 2"/>',
   backup: '<path d="M12 14.5V5M8 8.5l4-3.5 4 3.5M4.5 14v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/>',
   qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/>',
@@ -359,6 +361,8 @@ export function App() {
   const t = useT(settings.language);
   const lang = currentLang(settings.language);
   const [phase, setPhase] = useState<Phase>('loading');
+  // 빈 금고 복구 안내가 열 곳: 스냅샷이 있으면 스냅샷, 동기화 자료만 있으면 동기화.
+  const recoverToSync = useRef(false);
   const [screens, setScreens] = useState<PopupRoute[]>([]);
   const [screenForward, setScreenForward] = useState(true);
   const navigate = useCallback((route: PopupRoute) => {
@@ -367,13 +371,9 @@ export function App() {
     setMenu(null);
     setDrag(null);
     setScreenForward(true);
-    setScreens((stack) => {
-      const current = stack[stack.length - 1];
-      return current?.section === route.section && current.editId === route.editId && current.historyId === route.historyId && current.tab === route.tab
-        ? stack : [...stack, route];
-    });
+    setScreens((stack) => pushRoute(stack, route));
   }, []);
-  const openManage = (section: SectionId) => navigate({ section });
+  const openManage = (section: SectionId, sub?: SubId) => navigate({ section, sub });
   const screenBack = useCallback(() => {
     setScreenForward(false);
     setScreens((stack) => stack.slice(0, -1));
@@ -553,6 +553,7 @@ export function App() {
         const found = await checkEmptyRecovery(safeRecoverySources);
         if (stale()) return;
         if (found.length > 0 || syncUnreadable) {
+          recoverToSync.current = !found.some((f) => f.kind === 'snapshot');
           setAccounts([]);
           setPhase('recover');
           return;
@@ -849,8 +850,10 @@ export function App() {
     document.documentElement.dataset.theme = settings.theme;
   }, [settings.theme]);
 
+  const overlayOpen =
+    ((qrAsk !== null || qrView !== null || shareAccount !== null) && !codesHidden) || cameraOpen;
   const listShown = phase === 'list' && screens.length === 0 && newRecovery === null &&
-    qrAsk === null && qrView === null && shareAccount === null && !cameraOpen && deleteAsk === null;
+    !overlayOpen && deleteAsk === null;
   // 보이는 목록만 초 경계에 맞춰 갱신한다. 설정·잠금·다른 화면 뒤에서는 계산을 멈춘다.
   useEffect(() => {
     if (!listShown) return;
@@ -960,6 +963,26 @@ export function App() {
 
   const active = useMemo(() => accounts.filter((a) => a.deletedAt === undefined), [accounts]);
   activeRef.current = active;
+  // 아래 선택 바가 보이면 그 높이를 --sel-h 로 알려, 복사·되돌리기 알림이 바를 가리지 않고 그 위에 뜨게 한다.
+  const selFooterShown = !overlayOpen && !listOnly && selecting && active.length > 0;
+  const selFooterRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const footer = selFooterRef.current;
+    const host = footer?.closest<HTMLElement>('.popup');
+    if (!footer || !host) return;
+    const apply = () => host.style.setProperty('--sel-h', `${footer.offsetHeight}px`);
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(footer);
+    return () => {
+      observer.disconnect();
+      host.style.removeProperty('--sel-h');
+    };
+  }, [selFooterShown]);
+  // 선택 바의 그룹 목록을 열면 첫 단추로 초점을 옮긴다.
+  useEffect(() => {
+    if (pickGroup === 'list') document.querySelector<HTMLElement>('[data-role="select-group-panel"] button')?.focus();
+  }, [pickGroup]);
   // 계정 목록·접힘이 바뀔 때만 다시 나눈다(매초 시계에는 움직이지 않는다).
   const allSections = useMemo(() => groupSections(active, foldedGroups), [active, foldedGroups]);
   // 이름순 보기: 화면 목록만 구역 안에서 정렬한다(저장된 순서는 그대로).
@@ -1005,6 +1028,11 @@ export function App() {
   // 고른 계정이 없어지면(잠금·모두 해제·목록 변경) 숨은 그룹 칸과 입력도 걷는다.
   useLayoutEffect(() => {
     if (picked.size > 0) return;
+    // 휴지통 확인도 걷는다. 초점이 그 안에 있었으면 늘 켜져 있는 '완료' 단추로 옮긴다.
+    if (document.activeElement?.closest('[data-role="select-confirm"]')) {
+      document.querySelector<HTMLElement>('[data-role="select-done"]')?.focus();
+    }
+    setPickAsk(false);
     setPickGroup(null);
     setPickGroupDraft('');
     setPickGroupInvalid(false);
@@ -1053,6 +1081,7 @@ export function App() {
   const reviewReady =
     STORE_REVIEW_URL !== '' &&
     phase === 'list' &&
+    !overlayOpen &&
     !listOnly &&
     usedCode &&
     query.trim() === '' &&
@@ -1068,7 +1097,7 @@ export function App() {
 
   // 안내 띠는 목록 화면에 계정이 있을 때만 보인다(목록만 보기·잠김·빈 금고에서는 소비하지 않는다).
   const whatsNewVisible =
-    !listOnly && phase === 'list' && screens.length === 0 && newRecovery === null && active.length > 0 &&
+    !overlayOpen && !listOnly && phase === 'list' && screens.length === 0 && newRecovery === null && active.length > 0 &&
     whatsNew !== null && whatsNewItems.length > 0;
 
   // 닫힌 창에서 잠금 뒤 setState 를 하지 않게 한다.
@@ -1263,6 +1292,10 @@ export function App() {
   // checked: 가짜 사이트 경고에서 사용자가 '진짜 사이트'를 고른 뒤라 다시 보지 않는다.
   const copy = useCallback(async (account: Account, step: number, codeAt?: number, checked = false) => {
     const lockedAt = lockSeq.current;
+    // 복사 표시 동안 이 계정의 코드 줄이 숨으니(주기 끝엔 다음 코드 단추도 사라짐), 그 안의 초점은 첫 await 전에 같은 줄로 옮긴다.
+    const focused = document.activeElement;
+    const focusRow = focused instanceof HTMLElement && focused.closest('.code-line') ? focused.closest<HTMLElement>('.row') : null;
+    if (focusRow?.dataset.accountId === account.id) focusRow.focus();
     setSiteWarn(null);
     // 코드를 클립보드에 쓰기 전에 지금 페이지가 이 계정 사이트를 흉내 내는지 본다(기기 안에서만).
     const host = hostOf(await currentSiteUrl(openName));
@@ -1629,10 +1662,16 @@ export function App() {
         void toggleCodesHidden().catch(() => setCodeAccessError('common.actionError'));
         return;
       }
-      if (phase !== 'list' || e.isComposing || deleteAsk !== null) return;
-      // QR 보기·비밀번호 칸에서 친 글자를 검색칸이 가져가지 않게 한다.
-      // 줄 메뉴의 새 그룹 이름 칸도 같다.
-      if ((e.target as HTMLElement | null)?.closest('.popup-qr, .popup-delete, .menu input, .group-rename input, .sel-group input, select')) return;
+      // 머리 메뉴(+)는 QR·공유 화면 위에서도 Esc 로 닫고 초점을 + 단추로 돌린다. 목록 단축키는 오버레이 동안 막는다.
+      if (e.key === 'Escape' && menu === 'add') {
+        e.preventDefault();
+        setMenu(null);
+        document.querySelector<HTMLElement>('[data-role="add-menu"]')?.focus();
+        return;
+      }
+      if (phase !== 'list' || e.isComposing || deleteAsk !== null || overlayOpen) return;
+      // 그룹 이름 입력과 검색 범위 선택은 해당 칸이 처리한다.
+      if ((e.target as HTMLElement | null)?.closest('.menu input, .group-rename input, .sel-group input, select')) return;
       const hoveredIndex = visible.findIndex((a) => a.id === hoveredId.current);
       const currentIndex = hoveredIndex >= 0 ? hoveredIndex : selectedIndex;
       if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
@@ -1699,14 +1738,18 @@ export function App() {
         } else if (pickAsk) {
           e.preventDefault();
           setPickAsk(false);
+          document.querySelector<HTMLElement>('[data-role="select-trash"]')?.focus();
         } else if (pickGroup !== null) {
           e.preventDefault();
           setPickGroup(null);
+          document.querySelector<HTMLElement>('[data-role="select-group"]')?.focus();
         } else if (selecting) {
           e.preventDefault();
           endSelect();
         } else if (query !== '') {
           e.preventDefault();
+          // '검색 지우기' 단추는 지우면 사라지니 초점을 검색 칸으로 돌린다.
+          if ((e.target as HTMLElement | null)?.closest?.('[data-role="search-clear"]')) searchRef.current?.focus();
           setQuery('');
           setSelected(0);
         }
@@ -1724,7 +1767,7 @@ export function App() {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onPointer);
     };
-  }, [phase, visible, selectedIndex, query, copy, reorder, menu, screens.length, listOnly, clearDrag, deleteAsk, grouped, selecting, pickAsk, pickGroup, renaming, togglePick, settings.sortByName]);
+  }, [phase, visible, selectedIndex, query, copy, reorder, menu, screens.length, listOnly, clearDrag, deleteAsk, overlayOpen, grouped, selecting, pickAsk, pickGroup, renaming, togglePick, settings.sortByName]);
 
   const unlockPasskey = async () => {
     if (passkeyAbort.current) return;
@@ -1907,7 +1950,7 @@ export function App() {
   // 지금 탭을 캡처해 캡처 화면에서 QR 을 찾는다. 잠금이 켜져 있으면 1회용 키를 함께 보낸다.
   const captureTab = async () => {
     if (needPassword) {
-      void openManage('lock');
+      void openManage('security', 'lock');
       return;
     }
     setQrError(null);
@@ -1937,7 +1980,7 @@ export function App() {
   // 카메라 권한이 이미 있으면 팝업 안에서, 아니면 관리 탭에서 먼저 허락을 받는다.
   const openCamera = async () => {
     if (needPassword) {
-      void openManage('lock');
+      void openManage('security', 'lock');
       return;
     }
     let granted = false;
@@ -2315,7 +2358,7 @@ export function App() {
         onClick={() => {
           setMenu(null);
           if (lockEnabled) void lock();
-          else void openManage('lock');
+          else void openManage('security', 'lock');
         }}
       >
         <Icon name="lock" />
@@ -2334,7 +2377,7 @@ export function App() {
       {listPhase && menu === 'add' && (
         <div class="menu" role="menu">
           {menuItem('add-account', 'plus', t('popup.first.add'), () =>
-            void openManage(needPassword ? 'lock' : 'add'),
+            void (needPassword ? openManage('security', 'lock') : openManage('add')),
           )}
           {menuItem('capture-tab', 'search', t('popup.menu.capture'), () => void captureTab())}
           {menuItem('camera-popup', 'qr', t('popup.menu.camera'), () => void openCamera())}
@@ -2380,9 +2423,9 @@ export function App() {
           {screens.map((route, index) => {
             const active = index === screens.length - 1;
             // 비밀번호·QR·편집 초안이 있는 화면은 다른 화면 뒤에 보관하지 않는다.
-            const keep = route.section === 'settings' || route.section === 'display'
-              || (route.section === 'accounts' && !route.editId && !route.historyId);
-            return active || keep ? <PopupScreen key={`${index}:${route.section}:${route.editId ?? ''}:${route.historyId ?? ''}:${route.tab ?? ''}`}
+            const keep = route.section === 'settings'
+              || (route.section === 'accounts' && route.sub !== 'trash' && !route.editId && !route.historyId);
+            return active || keep ? <PopupScreen key={`${index}:${route.section}:${route.sub ?? ''}:${route.editId ?? ''}:${route.historyId ?? ''}:${route.tab ?? ''}`}
               route={route} active={active} animate={screenForward} toolbarPopup={openName === 'popup'}
               onNavigate={navigate} onBack={screenBack} /> : null;
           })}
@@ -2412,7 +2455,7 @@ export function App() {
       <div {...root}>
         <div class="first">
           <span>{t('popup.recover.text')}</span>
-          <button type="button" class="primary" onClick={() => void openManage('backup')}>
+          <button type="button" class="primary" onClick={() => void (recoverToSync.current ? openManage('settings', 'sync') : openManage('backup', 'snapshots'))}>
             {t('popup.recover.open')}
           </button>
         </div>
@@ -2514,15 +2557,13 @@ export function App() {
   }
 
   const searching = !listOnly && query.trim() !== '';
-  const overlayOpen =
-    ((qrAsk !== null || qrView !== null || shareAccount !== null) && !codesHidden) || cameraOpen;
 
   return (
     <div {...root}>
       {listOnly ? (
         <div class="list-only-tools">{viewToggle}</div>
       ) : head}
-      {!listOnly && <div class="search">
+      {!overlayOpen && !listOnly && <div class="search">
         <Icon name="search" />
         <input
           ref={searchRef}
@@ -2556,106 +2597,25 @@ export function App() {
           <option value="note">{t('popup.search.note')}</option>
         </select>
       </div>}
-      {!listOnly && phase === 'list' && active.length > 0 && (
+      {!overlayOpen && !listOnly && !selecting && active.length > 0 && (
         <div class="sel-tools" data-role="sel-tools">
-          {!selecting ? (
-            <>
-              <button type="button" data-role="select-start" onClick={() => { setMenu(null); setRenaming(null); setSelecting(true); }}>
-                {t('popup.selection.start')}
-              </button>
-              <button
-                type="button"
-                data-role="sort-name"
-                aria-pressed={settings.sortByName}
-                class={settings.sortByName ? 'chip-sort on' : 'chip-sort'}
-                onClick={() => void toggleSortByName()}
-              >
-                <Icon name="sort" />
-                {t('popup.sortName')}
-              </button>
-            </>
-          ) : (
-            <>
-              <span class="sel-count" role="status" data-role="select-count" data-count={picked.size}>
-                {t('popup.selection.count', { n: picked.size })}
-              </span>
-              <button type="button" data-role="select-all" onClick={() => setPicked(new Set(visible.map((a) => a.id)))}>
-                {t('popup.selection.all')}
-              </button>
-              <button type="button" data-role="select-group" disabled={picked.size === 0 || pickBusy}
-                aria-expanded={pickGroup !== null}
-                onClick={() => {
-                  setPickError(false);
-                  setPickAsk(false);
-                  setPickGroupInvalid(false);
-                  setPickGroup(pickGroup === null ? 'list' : null);
-                }}>
-                {t('popup.selection.group')}
-              </button>
-              <button type="button" class="danger" data-role="select-trash" disabled={picked.size === 0 || pickBusy}
-                onClick={() => { setPickError(false); setPickGroup(null); setPickAsk(true); }}>
-                {t('popup.selection.trash')}
-              </button>
-              <button type="button" data-role="select-done" onClick={endSelect}>{t('add.done')}</button>
-              {pickAsk && (
-                <div class="sel-confirm" role="alertdialog" data-role="select-confirm">
-                  <span>{t('popup.selection.confirm', { n: picked.size })}</span>{' '}
-                  <button type="button" class="danger" data-role="select-confirm-yes" autoFocus disabled={pickBusy}
-                    onClick={() => void trashPicked()}>{t('accounts.delete.yes')}</button>{' '}
-                  <button type="button" data-role="select-confirm-cancel" disabled={pickBusy}
-                    onClick={() => setPickAsk(false)}>{t('accounts.cancel')}</button>
-                </div>
-              )}
-              {pickGroup !== null && picked.size > 0 && (
-                <div class="sel-confirm sel-group" role="group" data-role="select-group-panel"
-                  aria-label={t('popup.selection.group')}>
-                  {pickGroup === 'list' ? (
-                    <>
-                      {groupNames.map((name) => (
-                        <button key={name} type="button" data-role="select-group-pick" disabled={pickBusy}
-                          onClick={() => void movePicked(name)}>{name}</button>
-                      ))}
-                      <button type="button" data-role="select-group-new" disabled={pickBusy}
-                        onClick={() => { setPickGroupDraft(''); setPickGroupInvalid(false); setPickGroup('new'); }}>
-                        + {t('popup.group.new')}
-                      </button>
-                      {groupNames.length > 0 && (
-                        <button type="button" data-role="select-group-remove" disabled={pickBusy}
-                          onClick={() => void movePicked(undefined)}>{t('popup.group.remove')}</button>
-                      )}
-                    </>
-                  ) : (
-                    <form class="sel-group-new" onSubmit={submitPickGroup}>
-                      <input
-                        type="text"
-                        class="field"
-                        data-role="select-group-input"
-                        aria-label={t('popup.group.name')}
-                        placeholder={t('popup.group.name')}
-                        aria-invalid={pickGroupInvalid}
-                        autoComplete="off"
-                        autoFocus
-                        maxLength={128}
-                        value={pickGroupDraft}
-                        onInput={(e) => { setPickGroupDraft(e.currentTarget.value); setPickGroupInvalid(false); }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setPickGroup('list'); }
-                        }}
-                      />
-                      <button type="submit" data-role="select-group-save" disabled={pickBusy}>
-                        {t('popup.selection.move')}
-                      </button>
-                    </form>
-                  )}
-                </div>
-              )}
-              {pickError && <p class="error sel-confirm" role="alert">{t('common.actionError')}</p>}
-            </>
-          )}
+          <button type="button" data-role="select-start" onClick={() => { setMenu(null); setRenaming(null); setSelecting(true); }}>
+            {t('popup.selection.start')}
+          </button>
+          <button
+            type="button"
+            data-role="sort-name"
+            aria-pressed={settings.sortByName}
+            class={settings.sortByName ? 'chip-sort on' : 'chip-sort'}
+            onClick={() => void toggleSortByName()}
+          >
+            <Icon name="sort" />
+            {t('popup.sortName')}
+          </button>
         </div>
       )}
-      {codeAccessError && <p class="flag error" role="alert" data-role="code-access-error">{t(codeAccessError)}</p>}
-      {fillFeedback && (
+      {!overlayOpen && codeAccessError && <p class="flag error" role="alert" data-role="code-access-error">{t(codeAccessError)}</p>}
+      {!overlayOpen && fillFeedback && (
         <div class="note" role={fillFeedback.kind === 'error' ? 'alert' : 'status'} data-role="fill-feedback" data-state={fillFeedback.kind}>
           <span>{t(fillFeedback.message)}</span>
           {fillFeedback.permission && (
@@ -2672,22 +2632,22 @@ export function App() {
         </div>
       )}
       {searching && !overlayOpen && <div class="kbd">{t('popup.kbdHint')}</div>}
-      {codesHidden && (
+      {!overlayOpen && codesHidden && (
         <div class="flag hidden-flag">
           <Icon name="lock" />
           {t('popup.hiddenOn')}
         </div>
       )}
-      {needPassword && (
+      {!overlayOpen && needPassword && (
         <div class="note" data-role="policy-need-password">
           <span>{t('popup.policy.needPassword')}</span>
         </div>
       )}
-      {!listOnly && showBackup && (
+      {!overlayOpen && !listOnly && showBackup && (
         <div class="note line" data-role="backup-reminder">
           <Icon name="backup" />
           <span title={t('popup.backup.text')}>{t('popup.backup.text')}</span>
-          <button type="button" onClick={() => void openManage('backup')}>
+          <button type="button" onClick={() => void openManage('backup', 'export')}>
             {t('popup.backup.now')}
           </button>
           <button
@@ -2701,7 +2661,7 @@ export function App() {
           </button>
         </div>
       )}
-      {!listOnly && showLockNudge && lockNudge && (
+      {!overlayOpen && !listOnly && showLockNudge && lockNudge && (
         <div class="note" data-role="lock-nudge">
           <span>{t('popup.lockNudge.text')}</span>
           <button
@@ -2709,7 +2669,7 @@ export function App() {
             data-role="lock-nudge-open"
             onClick={() => {
               saveLockNudge({ count: lockNudge.count + 1, until: lockNudge.until });
-              void openManage('lock');
+              void openManage('security', 'lock');
             }}
           >
             {t('popup.lockNudge.open')}
@@ -2725,7 +2685,7 @@ export function App() {
           </button>
         </div>
       )}
-      {settings.clockCheck && clock?.state === 'off' && !clockDismissed && (
+      {!overlayOpen && settings.clockCheck && clock?.state === 'off' && !clockDismissed && (
         <div class="note" data-role="clock-warning">
           <span>
             {t('popup.clock.off', {
@@ -2738,7 +2698,7 @@ export function App() {
           </button>
         </div>
       )}
-      {!listOnly && openName !== 'popup' && settings.suggestionsEnabled && tabsGranted === false && !tabsDismissed && (
+      {!overlayOpen && !listOnly && openName !== 'popup' && settings.suggestionsEnabled && tabsGranted === false && !tabsDismissed && (
         <div class="note" data-role="tabs-follow">
           <span>{t('popup.tabs.text')}</span>
           <button type="button" onClick={() => void allowTabs()}>
@@ -2771,7 +2731,7 @@ export function App() {
             </p>
           )}
           <button type="submit" class="primary">
-            {t('popup.qr.confirm')}
+            {t(qrAsk.kind === 'share' ? 'share.button' : 'popup.qr.confirm')}
           </button>
           <button type="button" onClick={closeQrAsk}>
             {t('popup.qr.close')}
@@ -2785,6 +2745,7 @@ export function App() {
               {t('popup.qr.close')}
             </button>
           </div>
+          <p class="note" role="note" data-role="qr-warning">{t('popup.qr.warning')}</p>
           <div class="qr-box">
             <QrSvg text={qrView.text} size={196} />
           </div>
@@ -2812,7 +2773,7 @@ export function App() {
           <button
             type="button"
             class="primary"
-            onClick={() => void openManage(needPassword ? 'lock' : 'add')}
+            onClick={() => void (needPassword ? openManage('security', 'lock') : openManage('add'))}
           >
             {t('popup.first.add')}
           </button>
@@ -2826,7 +2787,18 @@ export function App() {
           </button>
         </div>
       ) : visible.length === 0 && !sections ? (
-        <p class="empty">{t('popup.noMatch')}</p>
+        <div class="empty">
+          <p>{t('popup.noMatch')}</p>
+          {query !== '' && (
+            <button
+              type="button"
+              data-role="search-clear"
+              onClick={() => { setQuery(''); setSelected(0); searchRef.current?.focus(); }}
+            >
+              {t('popup.clearSearch')}
+            </button>
+          )}
+        </div>
       ) : (
         <div class={`popup-list${drag ? ' is-dragging' : ''}`} role="listbox" ref={listRef}
           onScroll={() => {
@@ -2995,6 +2967,91 @@ export function App() {
           </button>
         </div>
       )}
+      {selFooterShown && (
+        <div class="sel-tools sel-footer" ref={selFooterRef}>
+          {pickAsk && (
+            <div class="sel-confirm" role="alertdialog" data-role="select-confirm">
+              <span>{t('popup.selection.confirm', { n: picked.size })}</span>
+              <div class="confirm-actions">
+                <button type="button" data-role="select-confirm-cancel" autoFocus disabled={pickBusy}
+                  onClick={() => setPickAsk(false)}>{t('accounts.cancel')}</button>
+                <button type="button" class="danger" data-role="select-confirm-yes" disabled={pickBusy}
+                  onClick={() => void trashPicked()}>{t('popup.menu.moveToTrash')}</button>
+              </div>
+            </div>
+          )}
+          {pickGroup !== null && picked.size > 0 && (
+            <div class="sel-confirm sel-group" role="group" data-role="select-group-panel"
+              aria-label={t('popup.selection.group')}>
+              {pickGroup === 'list' ? (
+                <>
+                  {groupNames.map((name) => (
+                    <button key={name} type="button" data-role="select-group-pick" disabled={pickBusy}
+                      onClick={() => void movePicked(name)}>{name}</button>
+                  ))}
+                  <button type="button" data-role="select-group-new" disabled={pickBusy}
+                    onClick={() => { setPickGroupDraft(''); setPickGroupInvalid(false); setPickGroup('new'); }}>
+                    + {t('popup.group.new')}
+                  </button>
+                  {groupNames.length > 0 && (
+                    <button type="button" data-role="select-group-remove" disabled={pickBusy}
+                      onClick={() => void movePicked(undefined)}>{t('popup.group.remove')}</button>
+                  )}
+                </>
+              ) : (
+                <form class="sel-group-new" onSubmit={submitPickGroup}>
+                  <input
+                    type="text"
+                    class="field"
+                    data-role="select-group-input"
+                    aria-label={t('popup.group.name')}
+                    placeholder={t('popup.group.name')}
+                    aria-invalid={pickGroupInvalid}
+                    autoComplete="off"
+                    autoFocus
+                    maxLength={128}
+                    value={pickGroupDraft}
+                    onInput={(e) => { setPickGroupDraft(e.currentTarget.value); setPickGroupInvalid(false); }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setPickGroup('list'); }
+                    }}
+                  />
+                  <button type="submit" data-role="select-group-save" disabled={pickBusy}>
+                    {t('popup.selection.move')}
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+          {pickError && <p class="error sel-confirm" role="alert">{t('common.actionError')}</p>}
+          <div class="sel-bar" data-role="sel-bar">
+            <span class="sel-count" role="status" data-role="select-count" data-count={picked.size}>
+              {t('popup.selection.shortCount', { n: picked.size })}
+            </span>
+            <button type="button" data-role="select-all" aria-label={t('popup.selection.all')}
+              title={t('popup.selection.all')} onClick={() => setPicked(new Set(visible.map((a) => a.id)))}>
+              {t('popup.all')}
+            </button>
+            <button type="button" data-role="select-group" aria-label={t('popup.selection.group')}
+              title={t('popup.selection.group')} disabled={picked.size === 0 || pickBusy}
+              aria-expanded={pickGroup !== null}
+              onClick={() => {
+                setPickError(false);
+                setPickAsk(false);
+                setPickGroupInvalid(false);
+                setPickGroup(pickGroup === null ? 'list' : null);
+              }}>
+              <Icon name="group" />
+            </button>
+            <button type="button" class="danger" data-role="select-trash" aria-label={t('popup.selection.trash')}
+              title={t('popup.selection.trash')} disabled={picked.size === 0 || pickBusy}
+              onClick={() => { setPickError(false); setPickGroup(null); setPickAsk(true); }}>
+              <Icon name="trash" />
+            </button>
+            <button type="button" data-role="select-done" onClick={endSelect}>{t('add.done')}</button>
+          </div>
+        </div>
+      )}
       {qrError !== null && (
         <p class="error" role="alert">
           {t(qrError === 'capture' ? 'popup.capture.failed' : 'add.error.save')}
@@ -3021,9 +3078,9 @@ export function App() {
             <p class="popup-delete-name" id="popup-delete-name">{deleteAsk.name}</p>
             <p id="popup-delete-description">{t('accounts.delete.confirm')}</p>
             {deleteError && <p class="error" role="alert" data-role="popup-delete-error">{t('common.actionError')}</p>}
-            <div class="popup-delete-actions">
-              <button type="submit" class="danger" data-role="popup-delete-confirm" disabled={deleteBusy}>{t('accounts.delete.yes')}</button>
+            <div class="popup-delete-actions confirm-actions">
               <button type="button" data-role="popup-delete-cancel" disabled={deleteBusy} onClick={() => setDeleteAsk(null)}>{t('accounts.cancel')}</button>
+              <button type="submit" class="danger" data-role="popup-delete-confirm" disabled={deleteBusy}>{t('popup.menu.moveToTrash')}</button>
             </div>
           </form>
         </div>
@@ -3087,10 +3144,19 @@ function Row(p: RowProps) {
   const timed = account.type !== 'hotp';
   const rowRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  // 메뉴 안 그룹 패널: null 이면 평소 메뉴, 'list' 는 그룹 고르기, 'new' 는 새 그룹 이름 입력.
-  const [groupPanel, setGroupPanel] = useState<'list' | 'new' | null>(null);
+  const [groupPanel, setGroupPanel] = useState<'more' | 'list' | 'new' | null>(null);
+  const returnFocus = useRef<string | null>(null);
   const [groupDraft, setGroupDraft] = useState('');
   const [groupInvalid, setGroupInvalid] = useState(false);
+  const focusMenuItem = (item: HTMLElement | null | undefined) => {
+    const menu = menuRef.current;
+    if (!menu || !item) return;
+    item.focus({ preventScroll: true });
+    const top = item.offsetTop;
+    const bottom = top + item.offsetHeight;
+    if (top < menu.scrollTop) menu.scrollTop = top;
+    else if (bottom > menu.scrollTop + menu.clientHeight) menu.scrollTop = bottom - menu.clientHeight;
+  };
   useEffect(() => {
     if (!p.menuOpen) {
       setGroupPanel(null);
@@ -3125,24 +3191,32 @@ function Row(p: RowProps) {
     const wanted = below + height <= bottom ? below : above >= top ? above : below;
     const placed = Math.max(top, Math.min(wanted, bottom - height));
     menu.style.top = `${(placed - rowBox.top) / scale}px`;
-    menu.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
     return () => {
       // 다른 행의 메뉴가 이미 열려 있으면(행 사이 전환) 그 행이 늘린 높이를 지우지 않는다.
       if (popup && ![...popup.querySelectorAll('.row-menu')].some((m) => m !== menu)) popup.style.minHeight = '';
     };
   }, [p.menuOpen, view, timed, !!p.onQr, !!p.onShare, t, groupPanel, p.groupNames.length, !!account.group]);
-  // 새 그룹 이름 칸은 열리면 바로 입력할 수 있게 한다(위 효과가 첫 단추에 둔 포커스를 넘겨받는다).
   useLayoutEffect(() => {
-    if (p.menuOpen && groupPanel === 'new') menuRef.current?.querySelector('input')?.focus({ preventScroll: true });
+    if (!p.menuOpen || !menuRef.current) return;
+    const selector = returnFocus.current
+      ? `[data-role="${returnFocus.current}"]`
+      : groupPanel === 'new' ? 'input' : 'button';
+    returnFocus.current = null;
+    focusMenuItem(menuRef.current.querySelector<HTMLElement>(selector));
   }, [p.menuOpen, groupPanel]);
-  // 그룹 패널을 닫고 평소 메뉴의 '그룹' 항목으로 돌아간다.
-  const closeGroupPanel = () => {
-    setGroupPanel(null);
-    setGroupDraft('');
-    setGroupInvalid(false);
-    requestAnimationFrame(() =>
-      menuRef.current?.querySelector<HTMLElement>('[data-role="menu-group"]')?.focus({ preventScroll: true }),
-    );
+  const backInMenu = () => {
+    if (groupPanel === 'new') {
+      returnFocus.current = 'group-new';
+      setGroupDraft('');
+      setGroupInvalid(false);
+      setGroupPanel('list');
+    } else if (groupPanel === 'list') {
+      returnFocus.current = 'menu-group';
+      setGroupPanel('more');
+    } else {
+      returnFocus.current = 'menu-more';
+      setGroupPanel(null);
+    }
   };
   const saveGroup = (next: string | null) => {
     p.onCloseMenu();
@@ -3192,7 +3266,7 @@ function Row(p: RowProps) {
     e.stopPropagation();
     fn();
   };
-  // 5초 이하: 줄 오른쪽 끝의 작은 '다음 코드'. 누르면 다음 코드를 복사한다.
+  // 5초 이하: 코드 줄 오른쪽의 작은 '다음 코드'. 누르면 다음 코드를 복사한다.
   const nextButton = urgent && pair && view !== 'hidden' && (
     <button
       type="button"
@@ -3219,7 +3293,6 @@ function Row(p: RowProps) {
       ) : (
         <b>{account.label}</b>
       )}
-      {nextButton}
     </div>
   );
   const menuItem = (role: string, icon: keyof typeof ICONS, label: string, fn: () => void) => (
@@ -3264,18 +3337,14 @@ function Row(p: RowProps) {
       onFocus={p.onFocus}
       onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); p.onOpenMenu(); }}
       onKeyDown={(e) => {
-        // 새 그룹 이름 칸: Enter 저장, Esc 는 입력만 접고 그룹 목록으로 돌아간다. 나머지 키는 입력 칸이 받는다.
-        if (p.menuOpen && (e.target as HTMLElement).tagName === 'INPUT') {
-          if (e.key === 'Escape') {
-            e.preventDefault(); e.stopPropagation();
-            setGroupPanel('list'); setGroupDraft(''); setGroupInvalid(false);
-          } else if (e.key === 'Enter' && !e.isComposing) {
-            e.preventDefault(); e.stopPropagation(); submitDraft();
-          }
+        if (e.key === 'Escape' && p.menuOpen && groupPanel !== null) {
+          e.preventDefault(); e.stopPropagation(); backInMenu();
           return;
         }
-        if (e.key === 'Escape' && p.menuOpen && groupPanel !== null) {
-          e.preventDefault(); e.stopPropagation(); closeGroupPanel();
+        if (p.menuOpen && (e.target as HTMLElement).tagName === 'INPUT') {
+          if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault(); e.stopPropagation(); submitDraft();
+          }
           return;
         }
         if (p.menuOpen && (e.target as HTMLElement).closest('.menu') &&
@@ -3286,7 +3355,7 @@ function Row(p: RowProps) {
           const current = items.indexOf(document.activeElement as HTMLButtonElement);
           const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1
             : (current + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-          items[next]?.focus({ preventScroll: true });
+          focusMenuItem(items[next]);
           return;
         }
         if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
@@ -3343,7 +3412,13 @@ function Row(p: RowProps) {
             {t('popup.copied')}
           </div>
         )}
-        {view !== 'hidden' && codeButton}
+        {view !== 'hidden' && (
+          <div class="code-line">
+            {codeButton}
+            {!timed && <span class="badge-hotp">HOTP</span>}
+            {nextButton}
+          </div>
+        )}
       </div>
       {timed ? (
         view === 'hidden' || remaining === null ? null : (
@@ -3356,11 +3431,12 @@ function Row(p: RowProps) {
         <button
           type="button"
           class="refresh"
-          aria-label={t('popup.refresh')}
-          title={t('popup.refresh')}
+          aria-label={t('popup.hotpNext')}
+          title={t('popup.hotpNext')}
           onClick={only(p.onRefresh)}
         >
           <Icon name="next" />
+          <span class="refresh-text">{t('popup.hotpNext')}</span>
         </button>
       )}
       {p.suggest ? (
@@ -3396,31 +3472,46 @@ function Row(p: RowProps) {
           role="menu"
           onClick={(e) => e.stopPropagation()}
         >
+          {groupPanel !== null && (
+            <button type="button" class="mi" role="menuitem" data-role="menu-back" onClick={backInMenu}>
+              <Icon name="next" />
+              {t('popup.back')}
+            </button>
+          )}
           {groupPanel === null ? (
             <>
               {menuItem('menu-fill', 'fill', t('popup.menu.fill'), p.onFill)}
               {timed && menuItem('menu-next', 'next', t('popup.menu.next'), () => p.onCopy(1))}
               {account.label.trim() !== '' && menuItem('menu-copy-name', 'user', t('popup.menu.copyName'), p.onCopyName)}
+              {menuItem('menu-edit', 'edit', t('popup.edit.open'), p.onOpenEdit)}
+              <hr />
+              <button type="button" class="mi" role="menuitem" aria-haspopup="menu"
+                data-role="menu-more" onClick={() => setGroupPanel('more')}>
+                <Icon name="more" />
+                {t('popup.menu.more')}
+                <span aria-hidden="true">›</span>
+              </button>
+              <hr />
+              {menuItem('menu-delete', 'trash', t('popup.menu.moveToTrash'), p.onDelete)}
+            </>
+          ) : groupPanel === 'more' ? (
+            <>
               {p.onQr && menuItem('qr', 'qr', t('popup.menu.qr'), p.onQr)}
               {p.onShare && menuItem('share', 'share', t('share.title'), p.onShare)}
-              <hr />
               <button
                 type="button"
                 class="mi"
                 role="menuitem"
-                aria-haspopup="true"
+                aria-haspopup="menu"
                 data-role="menu-group"
                 onClick={() => setGroupPanel('list')}
               >
                 <Icon name="next" />
                 <span class="mi-text">
-                  {t('popup.menu.group')}{account.group ? ` · ${account.group}` : ''}
+                  {account.group ? t('popup.menu.changeGroup', { name: account.group }) : t('popup.menu.addToGroup')}
                 </span>
               </button>
-              {menuItem('menu-edit', 'edit', t('popup.edit.open'), p.onOpenEdit)}
               {menuItem('menu-history', 'history', t('history.title'), p.onHistory)}
-              <hr />
-              {menuItem('menu-delete', 'trash', t('accounts.delete'), p.onDelete)}
             </>
           ) : groupPanel === 'list' ? (
             <>

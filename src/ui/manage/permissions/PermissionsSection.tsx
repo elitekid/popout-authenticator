@@ -44,13 +44,18 @@ export function PermissionsSection() {
     };
   }, [retry]);
 
-  const revoke = async (name: string) => {
+  const changePermission = async (name: string, action: 'grant' | 'revoke') => {
     setFailed(false);
     setPending(name);
     try {
-      const removed = await chrome.permissions.remove({ permissions: [name] } as chrome.permissions.Permissions);
-      if (!removed) setFailed(true);
-      if (removed && name === 'clipboardRead') await saveSettings({ clipboardClearAfterCopy: false });
+      const permission = { permissions: [name] } as chrome.permissions.Permissions;
+      const changed = action === 'grant'
+        ? await chrome.permissions.request(permission)
+        : await chrome.permissions.remove(permission);
+      if (!changed) setFailed(true);
+      if (changed && action === 'revoke' && name === 'clipboardRead') {
+        await saveSettings({ clipboardClearAfterCopy: false });
+      }
     } catch {
       setFailed(true);
     } finally { setPending(null); }
@@ -62,20 +67,25 @@ export function PermissionsSection() {
         {required.map((name) => (
           <li key={name} data-role="perm-item" data-perm={name}>
             <span class="permission-description">{t(`settings.perm.${name}`)}</span>
-            <code dir="ltr">{name}</code>
+            <code class="muted" dir="ltr">{name}</code>
           </li>
         ))}
         {optional.map((name) => (
           <li key={name} data-role="perm-item" data-perm={name} data-optional="true">
             <span class="permission-description">{t(`settings.perm.${name}`)}</span>
-            <code dir="ltr">{name}</code>
+            <code class="muted" dir="ltr">{name}</code>
             <div class="permission-actions">
               <span class="muted" data-role="perm-state" aria-live="polite">
                 {loadFailed ? t('common.loadError') : granted[name] === undefined ? t('popup.loading') : granted[name] ? t('settings.perm.granted') : t('settings.perm.notGranted')}
               </span>
               {granted[name] === true && (
-                <button type="button" data-role="perm-remove" data-perm={name} disabled={pending !== null} onClick={() => void revoke(name)}>
+                <button type="button" data-role="perm-remove" data-perm={name} disabled={pending !== null} onClick={() => void changePermission(name, 'revoke')}>
                   {t('settings.perm.remove')}
+                </button>
+              )}
+              {granted[name] === false && (
+                <button type="button" data-role="perm-grant" data-perm={name} disabled={pending !== null} onClick={() => void changePermission(name, 'grant')}>
+                  {t('popup.tabs.allow')}
                 </button>
               )}
             </div>

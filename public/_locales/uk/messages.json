@@ -3,13 +3,13 @@
   "appShortName": { "message": "Popout Authenticator" },
   "appDesc": { "message": "Автентифікатор 2FA для вашого браузера. Генерує одноразові коди, відкривається як спливне або окреме вікно." },
   "cmdExecuteAction": { "message": "Відкрити спливне вікно" },
-  "cmdQuickFill": { "message": "Вставити код 2FA на цій сторінці" },
+  "cmdQuickFill": { "message": "Ввести код 2FA на цій сторінці" },
   "cmdScanQr": { "message": "Сканувати QR-код на екрані" },
-  "cmdAutofill": { "message": "Вставити код найбільш відповідного облікового запису" },
+  "cmdAutofill": { "message": "Ввести код найбільш відповідного облікового запису" },
   "cmdHideCodes": { "message": "Приховати або показати коди" },
   "cmdOpenWindow": { "message": "Відкрити в окремому вікні" },
   "menuOpenWindow": { "message": "Відкрити в окремому вікні" },
-  "menuQuickFill": { "message": "Вставити код 2FA" },
+  "menuQuickFill": { "message": "Ввести код 2FA" },
   "menuQuickCopy": { "message": "Копіювати код 2FA для цього сайту" },
   "fillCopied": { "message": "Код скопійовано. Вставте його." },
   "fillManual": {
@@ -41,5 +41,5 @@
     "message": "Не вдалося скопіювати код."
   },
   "fillPickAccount": { "message": "Виберіть обліковий запис" },
-  "fieldFillButton": { "message": "Вставити код" }
+  "fieldFillButton": { "message": "Ввести код" }
 }

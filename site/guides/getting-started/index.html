@@ -77,23 +77,23 @@
 
   <h2 id="first-open">Open it for the first time</h2>
   <p>Click the toolbar icon. With no accounts yet, you see "Add your first account." and an "Add account" button.</p>
-  <p>The header has these buttons: "Add" (+), "Pop out", "Lock now" or "Lock settings", and "Settings". You use "Add" from now on. To see how the popup, the separate window, and the side panel differ, read <a href="../open-and-organize/" data-keep-utm>Popup, separate window, and side panel</a>.</p>
+  <p>The header has these buttons: "Add account" (+), "Open in separate window", "Lock now" or "Vault lock", and "Settings". You use "Add account" from now on. To see how the popup, the separate window, and the side panel differ, read <a href="../open-and-organize/" data-keep-utm>Popup, separate window, and side panel</a>.</p>
 
   <h2 id="ways">Ways to add an account</h2>
-  <p>Select + ("Add") to open a small menu with three items: "Add account", "Find QR on screen", and "Read QR with camera". "Add account" opens a screen with four tabs.</p>
+  <p>Select + ("Add account") to open a small menu with three items: "Add account", "Scan QR code on screen", and "Scan QR code with camera". "Add account" opens a screen with three tabs.</p>
   <div class="table-wrap">
     <table class="stack">
       <thead>
         <tr><th scope="col">Method</th><th scope="col">Where</th><th scope="col">Use it when</th></tr>
       </thead>
       <tbody>
-        <tr><th scope="row">Find QR on screen</th><td data-label="Where">+ menu</td><td data-label="Use it when">The site shows its QR code in a browser tab.</td></tr>
-        <tr><th scope="row">Read QR with camera</th><td data-label="Where">+ menu</td><td data-label="Use it when">The QR code is on another screen or on paper.</td></tr>
+        <tr><th scope="row">Scan QR code on screen</th><td data-label="Where">+ menu</td><td data-label="Use it when">The site shows its QR code in a browser tab.</td></tr>
+        <tr><th scope="row">Scan QR code with camera</th><td data-label="Where">+ menu</td><td data-label="Use it when">The QR code is on another screen or on paper.</td></tr>
         <tr><th scope="row">QR code</th><td data-label="Where">"Add account" tab</td><td data-label="Use it when">You have a QR image file, a screenshot, or a copied image.</td></tr>
-        <tr><th scope="row">QR from another app</th><td data-label="Where">"QR code" tab</td><td data-label="Use it when">The QR code is shown in a desktop app or another browser window.</td></tr>
+        <tr><th scope="row">Scan QR code on screen</th><td data-label="Where">"QR code" tab</td><td data-label="Use it when">The QR code is shown in a desktop app or another browser window.</td></tr>
         <tr><th scope="row">Links</th><td data-label="Where">"Add account" tab</td><td data-label="Use it when">You have one or more otpauth links.</td></tr>
         <tr><th scope="row">Manual</th><td data-label="Where">"Add account" tab</td><td data-label="Use it when">The site only shows a text secret key.</td></tr>
-        <tr><th scope="row">Backup file</th><td data-label="Where">"Add account" tab</td><td data-label="Use it when">You are moving accounts from another app.</td></tr>
+        <tr><th scope="row">Backup file</th><td data-label="Where">"Backup &amp; restore" → "Import &amp; compare"</td><td data-label="Use it when">You are moving accounts from another app.</td></tr>
       </tbody>
     </table>
   </div>
@@ -102,12 +102,12 @@
   <h3>A QR code on the screen</h3>
   <ol>
     <li>Open the site's 2FA setup page so the QR code is visible in the tab.</li>
-    <li>Select + → "Find QR on screen". A capture page opens with your screenshot.</li>
+    <li>Select + → "Scan QR code on screen". A capture page opens with your screenshot.</li>
     <li>Drag a box around the QR code. If it can't be read, you see "No QR code found. Drag over the QR code again."</li>
   </ol>
   <h3>The camera</h3>
   <ol>
-    <li>Select + → "Read QR with camera". From the toolbar popup, a small window opens first.</li>
+    <li>Select + → "Scan QR code with camera". From the toolbar popup, a small window opens first.</li>
     <li>Allow the camera when the browser asks. If you refused before, you see "Camera access is blocked. Allow it in the browser settings."</li>
     <li>Hold the QR code up to the camera. If a Google Authenticator export is split across several QR codes, scan each one; the progress shows as "2 of 3 codes".</li>
     <li>Select "Stop camera" when you are done.</li>
@@ -115,7 +115,7 @@
   <h3>A QR code in another app</h3>
   <ol>
     <li>Show the QR code in another app, such as a desktop app or another browser window.</li>
-    <li>Select + → "Add account" → the "QR code" tab → "QR from another app".</li>
+    <li>Select + → "Add account" → the "QR code" tab → "Scan QR code on screen".</li>
     <li>Choose the screen or window that shows the QR code. When the account is added, the capture tab closes itself and you return to the tab you started from.</li>
   </ol>
   <h3>An image or the clipboard</h3>
@@ -131,8 +131,8 @@
   <h2 id="links">Add from an otpauth link</h2>
   <ol>
     <li>Select + → "Add account" → the "Links" tab.</li>
-    <li>Under "Paste one link per line.", paste the links, one per line. A link looks like <code>otpauth://totp/Acme%20Mail:alex@example.com?secret=JBSWY3DPEHPK3PXP&amp;issuer=Acme%20Mail</code>.</li>
-    <li>Select "Import".</li>
+    <li>Under "Paste one link per line", paste the links, one per line. A link looks like <code>otpauth://totp/Acme%20Mail:alex@example.com?secret=JBSWY3DPEHPK3PXP&amp;issuer=Acme%20Mail</code>.</li>
+    <li>Select "Import accounts".</li>
   </ol>
   <p>Google Authenticator export links (<code>otpauth-migration://</code>) work here too. Up to 500 links are read at a time. You can also paste a single otpauth link into any text box on the "Manual" tab, and the form fills itself in.</p>
 
@@ -145,7 +145,7 @@
   <p>If the key can't be read, you see "The secret key format is not valid." Check for typos.</p>
 
   <h2 id="advanced">Type, algorithm, digits, and period</h2>
-  <p>Most sites work with the defaults. Change these only if the site tells you to, or if the codes don't match.</p>
+  <p>Most sites work with the defaults. Change these only if the site tells you to, or if the codes don't match. They are under "Advanced" on the "Manual" tab.</p>
   <div class="table-wrap">
     <table class="stack">
       <thead>
@@ -168,7 +168,7 @@
     <li>Items that can't be read are listed under "Could not add 2 items."</li>
     <li>If a code doesn't match the one in your old app, select "Codes not matching?" → "Check settings" and pick the algorithm and digits that give the same code.</li>
   </ul>
-  <p class="ver"><strong>1.0.1</strong> From version 1.0.1, the file picker on the "Backup file" tab also offers <code>.2fas</code> files.</p>
+  <p class="ver"><strong>1.0.1</strong> From version 1.0.1, the file picker in "Backup &amp; restore" → "Import &amp; compare" also offers <code>.2fas</code> files.</p>
 
   <h2 id="edit">Change a name later</h2>
   <ol>

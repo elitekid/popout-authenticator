@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Popout Authenticator — 2FA &amp; OTP Codes</title>
-<meta name="description" content="브라우저에서 쓰는 2단계 인증 앱. 암호화된 코드를 팝업·창·사이드 패널로 보고, 허용한 사이트에 바로 넣습니다.">
+<meta name="description" content="브라우저에서 쓰는 2단계 인증 앱. 암호화된 코드를 팝업·창·사이드 패널로 보고, 허용한 사이트에 바로 입력합니다.">
 <link rel="canonical" href="https://elitekid.github.io/popout-authenticator/ko/">
 <link rel="alternate" hreflang="en" href="https://elitekid.github.io/popout-authenticator/">
 <link rel="alternate" hreflang="ko" href="https://elitekid.github.io/popout-authenticator/ko/">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Popout Authenticator">
 <meta property="og:title" content="Popout Authenticator — 2FA &amp; OTP Codes">
-<meta property="og:description" content="브라우저에서 쓰는 2단계 인증 앱. 암호화된 코드를 팝업·창·사이드 패널로 보고, 허용한 사이트에 바로 넣습니다.">
+<meta property="og:description" content="브라우저에서 쓰는 2단계 인증 앱. 암호화된 코드를 팝업·창·사이드 패널로 보고, 허용한 사이트에 바로 입력합니다.">
 <meta property="og:url" content="https://elitekid.github.io/popout-authenticator/ko/">
 <meta property="og:image" content="https://elitekid.github.io/popout-authenticator/img/ko/03-window.png">
 <meta property="og:locale" content="ko">
@@ -42,7 +42,7 @@
   <section class="hero" aria-labelledby="hero">
     <div>
       <h1 id="hero">Popout Authenticator — 2FA &amp; OTP Codes</h1>
-      <p class="lead">브라우저에서 쓰는 2단계 인증 앱. 암호화된 코드를 팝업·창·사이드 패널로 보고, 허용한 사이트에 바로 넣습니다.</p>
+      <p class="lead">브라우저에서 쓰는 2단계 인증 앱. 암호화된 코드를 팝업·창·사이드 패널로 보고, 허용한 사이트에 바로 입력합니다.</p>
       <div class="stores" data-campaign="pa-home"></div>
       <noscript><p><a href="https://github.com/elitekid/popout-authenticator">GitHub 저장소에서 받기</a></p></noscript>
       <p class="facts">오픈소스(MIT) · 계정 수 제한 없음 · 가입 없음 · 분석 도구 없음</p>
@@ -55,7 +55,7 @@
 
   <section class="tour" aria-labelledby="tour">
     <h2 id="tour">1분 만에 둘러보기</h2>
-    <p>창 열기, 코드 넣기, QR 코드로 추가, 백업 가져오기, 코드 공유, 잠금까지 봅니다. 예시 계정만 썼습니다.</p>
+    <p>창 열기, 코드 입력, QR 코드로 추가, 백업 가져오기, 코드 공유, 잠금까지 봅니다. 예시 계정만 썼습니다.</p>
     <figure>
       <video src="../media/ko/overview.mp4" poster="../media/ko/overview.jpg" width="1280" height="720" controls playsinline preload="none" aria-label="소개 영상, 68초, 음악 있음"></video>
     </figure>
@@ -70,8 +70,8 @@
           <li>검색 범위 지정과 여러 단어 검색, 이름순 정렬, 그룹, 고정, 아이콘 18개, 좁은 보기로 계정이 많아도 깔끔하게 정리됩니다. 그룹 이름 변경과 해제는 한 번에 됩니다.</li>
           <li>계정 여러 개를 골라 한꺼번에 휴지통으로 옮기고, 메뉴에서 계정 이름을 복사할 수 있습니다.</li>
           <li>전역 단축키(크롬·엣지·웨일)로 브라우저가 백그라운드에 있어도 중요 계정 앞쪽 세 개의 코드를 복사합니다.</li>
-          <li>지금 보고 있는 사이트의 계정을 먼저 알려 주고, 클릭·오른쪽 클릭·단축키로 코드를 넣습니다.</li>
-          <li>고른 사이트에서는 코드 입력 칸 옆에 넣기 단추를 띄울 수 있습니다.</li>
+          <li>지금 보고 있는 사이트의 계정을 먼저 알려 주고, 클릭·오른쪽 클릭·단축키로 코드를 입력합니다.</li>
+          <li>고른 사이트에서는 코드 입력 칸 옆에 코드 입력 단추를 띄울 수 있습니다.</li>
         </ul>
       </div>
       <figure>
@@ -123,7 +123,7 @@
           <li>암호화 백업, otpauth 텍스트·CXF·QR 코드로 내보내기를 지원합니다.</li>
           <li>브라우저 자체 동기화로 내 기기끼리 동기화합니다(크롬·엣지·파이어폭스). 비밀번호 잠금을 켜면 암호화해서 보냅니다.</li>
           <li>복구 스냅샷, 30일 휴지통, 계정 변경 기록을 제공합니다.</li>
-          <li>컴퓨터 시계가 틀려 코드가 맞지 않을 때 시계 확인으로 알려 줍니다.</li>
+          <li>컴퓨터 시계가 틀려 코드가 맞지 않을 때 시간 확인으로 알려 줍니다.</li>
         </ul>
       </div>
       <figure>
@@ -142,11 +142,11 @@
     <ul class="guide-list">
       <li><a href="guides/getting-started/" data-keep-utm><strong>시작하기</strong><span>설치하고 첫 계정을 추가합니다.</span></a></li>
       <li><a href="guides/open-and-organize/" data-keep-utm><strong>팝업·별도 창·사이드 패널</strong><span>코드를 여는 곳과 계정 목록 정리.</span></a></li>
-      <li><a href="guides/fill-codes/" data-keep-utm><strong>로그인 화면에 코드 넣기</strong><span>클릭, 오른쪽 클릭, 단축키, 코드 칸 옆 단추.</span></a></li>
+      <li><a href="guides/fill-codes/" data-keep-utm><strong>로그인 화면에 코드 입력</strong><span>클릭, 오른쪽 클릭, 단축키, 코드 칸 옆 단추.</span></a></li>
       <li><a href="guides/lock-and-protect/" data-keep-utm><strong>잠금과 보호</strong><span>비밀번호, 복구 코드, 패스키, 자동 잠금.</span></a></li>
       <li><a href="guides/backup-and-sync/" data-keep-utm><strong>백업·내보내기·동기화</strong><span>사본을 두고 다른 기기로 옮깁니다.</span></a></li>
       <li><a href="guides/share-codes/" data-keep-utm><strong>링크로 코드 공유</strong><span>정한 시간 동안 코드만, 비밀키는 보내지 않습니다.</span></a></li>
-      <li><a href="guides/troubleshooting/" data-keep-utm><strong>문제 해결</strong><span>코드가 틀릴 때, 넣기가 안 될 때, 비밀번호를 잊었을 때.</span></a></li>
+      <li><a href="guides/troubleshooting/" data-keep-utm><strong>문제 해결</strong><span>코드가 틀릴 때, 코드 입력이 안 될 때, 비밀번호를 잊었을 때.</span></a></li>
     </ul>
     <h3 id="moving">다른 인증 앱에서 옮기시나요?</h3>
     <ul class="guide-list">
@@ -157,7 +157,7 @@
 
   <section aria-labelledby="privacy">
     <h2 id="privacy">개인정보</h2>
-    <p>개발자 서버, 분석 도구, 광고가 없습니다. 시계 확인은 time.akamai.com, timeapi.io, cloudflare.com에 현재 시각만 묻고 계정 정보는 보내지 않으며, 끌 수 있습니다. 크롬·엣지·파이어폭스에서는 비밀번호 잠금을 설정하면 브라우저 동기화가 금고 키로 암호화한 계정을 브라우저 자체 동기화 서비스로 보내며, 끌 수 있습니다. 자세한 내용은 개인정보처리방침에 있습니다.</p>
+    <p>개발자 서버, 분석 도구, 광고가 없습니다. 시간 확인은 time.akamai.com, timeapi.io, cloudflare.com에 현재 시각만 묻고 계정 정보는 보내지 않으며, 끌 수 있습니다. 크롬·엣지·파이어폭스에서는 비밀번호 잠금을 설정하면 브라우저 동기화가 금고 키로 암호화한 계정을 브라우저 자체 동기화 서비스로 보내며, 끌 수 있습니다. 자세한 내용은 개인정보처리방침에 있습니다.</p>
     <p><a href="https://github.com/elitekid/popout-authenticator/blob/main/PRIVACY.md">개인정보처리방침</a> · <a href="https://github.com/elitekid/popout-authenticator">소스 코드</a></p>
   </section>
 

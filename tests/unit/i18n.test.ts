@@ -11,6 +11,9 @@ import { settings } from '../../src/i18n/ko/settings';
 import { share } from '../../src/i18n/ko/share';
 
 const ko: Record<string, string> = { ...common, ...popup, ...add, ...accounts, ...backup, ...settings, ...share, ...lock, ...reset };
+// en·ko 에 먼저 넣고 41개 언어 번역을 기다리는 키(지금은 없음).
+const PENDING = new Set<string>([]);
+const translated = Object.keys(ko).filter((key) => !PENDING.has(key));
 const params = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
 
 // en·ko 밖 언어 파일(src/i18n/<언어>/messages.ts)
@@ -41,8 +44,8 @@ describe('다국어', () => {
       const file = files[`../../src/i18n/${lang}/messages.ts`];
       expect(file, `${lang} 파일`).toBeDefined();
       const messages = file!.messages;
-      expect(Object.keys(messages).sort(), `${lang} 키`).toEqual(Object.keys(ko).sort());
-      for (const key of Object.keys(ko)) {
+      expect(Object.keys(messages).sort(), `${lang} 키`).toEqual([...translated].sort());
+      for (const key of translated) {
         expect(params(messages[key]!), `${lang} ${key} 자리 표시`).toBe(params(ko[key]!));
       }
     }

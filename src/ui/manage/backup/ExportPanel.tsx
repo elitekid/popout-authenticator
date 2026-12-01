@@ -65,6 +65,7 @@ export function ExportPanel({ t, lockOn }: { t: T; lockOn: boolean }) {
 
   const encrypted = format === 'own-encrypted';
   const plain = !encrypted;
+  const qrFormat = format === 'qr-each' || format === 'google-batch';
 
   const pick = (next: Format) => {
     setFormat(next);
@@ -232,7 +233,7 @@ export function ExportPanel({ t, lockOn }: { t: T; lockOn: boolean }) {
 
       {plain && (
         <div class="backup-warn" data-role="plain-warning">
-          <p>{t('backup.plain.warn')}</p>
+          <p>{t(qrFormat ? 'backup.qr.warn' : 'backup.plain.warn')}</p>
           <label class="check">
             <input
               type="checkbox"
@@ -240,7 +241,7 @@ export function ExportPanel({ t, lockOn }: { t: T; lockOn: boolean }) {
               checked={ack}
               onChange={(e) => setAck(e.currentTarget.checked)}
             />
-            {t('backup.plain.ack')}
+            {t(qrFormat ? 'backup.qr.ack' : 'backup.plain.ack')}
           </label>
         </div>
       )}

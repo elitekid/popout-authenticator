@@ -95,7 +95,7 @@ export function ClockPanel({ t, enabled, save, onReady }: { t: T; enabled: boole
           <>
             {' '}
             <span class="muted">
-              {t('settings.clock.checkedAt', { time: new Date(status.checkedAt).toLocaleString() })}
+              {t('settings.clock.checkedAt', { time: new Date(status.checkedAt).toLocaleString(t.lang) })}
             </span>
           </>
         )}

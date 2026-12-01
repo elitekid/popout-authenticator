@@ -53,7 +53,7 @@ These are build targets, not claims that every operating system or hardware auth
 
 | Permission | Why it is needed |
 | --- | --- |
-| `storage` | Keeps the encrypted vault and settings on the device; `storage.sync` for browser sync, which runs only after a password lock is set (accounts are then encrypted) unless you choose "Allow syncing without a lock", and can be turned off; managed policies for organizations. |
+| `storage` | Keeps the encrypted vault and settings on the device; `storage.sync` for browser sync, which runs only after a password lock is set (accounts are then encrypted) unless you choose "Allow syncing without a vault lock", and can be turned off; managed policies for organizations. |
 | `unlimitedStorage` | Keeps recovery snapshots of earlier vault versions without hitting the default storage quota. |
 | `activeTab` | Fills a code into the current tab and captures it for QR scanning, only after the user clicks, right-clicks, or presses a shortcut. |
 | `scripting` | Inserts the code into the page's code field, and shows field buttons on sites the user allowed. |

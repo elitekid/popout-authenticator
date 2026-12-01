@@ -22,8 +22,9 @@
   --menu: #ffffff;
   --timer: #18877e;
   --ring-track: #dbe8e8;
-  --orange: #bb7713;
-  --red: #d74751;
+  /* 11px '다음 코드'도 흰 바탕에서 4.5:1 을 넘도록 짙게 둔다. */
+  --orange: #9a5b00;
+  --red: #c22f3d;
   --copied: #19865a;
   --drag-shadow: rgba(22, 47, 77, 0.2);
   --tile-bg-s: 48%;
@@ -136,6 +137,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* 한국어는 어절 가운데서 줄을 바꾸지 않는다. 띄어쓰기 없는 긴 글자열만 칸 끝에서 끊는다. */
+:root:lang(ko) body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
 .empty {
   color: var(--muted);
   padding: 24px;
@@ -203,7 +210,7 @@ body:has(.popup) {
 }
 
 .popup button:disabled {
-  opacity: 0.4;
+  opacity: 0.55;
   cursor: default;
 }
 
@@ -873,6 +880,20 @@ body:has(.popup) {
   margin: 0;
 }
 
+.popup .empty p {
+  margin: 0 0 12px;
+}
+
+.popup .empty button {
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 13px;
+}
+
 .popup .first {
   flex: 1;
   display: flex;
@@ -1024,8 +1045,12 @@ body:has(.popup) {
   flex: 1;
   overflow-y: auto;
   min-height: 0;
-  padding: 0 16px 20px;
+  /* 아래 여백은 복사 알림(아래 18px + 높이 약 36px)보다 크게 둔다. 마지막 줄을 알림 위로 올려 볼 수 있다. */
+  padding: 0 16px 60px;
+  scroll-padding-bottom: 60px;
   scrollbar-width: thin;
+  /* 고정된 머리·검색 줄과 굴러가는 목록의 경계 */
+  border-top: 1px solid var(--line);
 }
 
 .popup[data-open-name='popup'] .popup-list {
@@ -1161,7 +1186,8 @@ body:has(.popup) {
 
 .popup .who .nm b {
   flex: 0 1 auto;
-  max-width: 55%;
+  min-width: 0;
+  max-width: 78%;
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--fg);
@@ -1171,7 +1197,7 @@ body:has(.popup) {
 
 .popup .who .nm .ac {
   flex: 1 1 0;
-  min-width: 0;
+  min-width: 3em;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -1241,9 +1267,17 @@ body:has(.popup) {
   height: 48px;
 }
 
+.popup .code-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .popup button.next {
   flex: none;
-  margin: 0 0 0 auto;
+  margin: 0;
+  margin-inline-start: auto;
   padding: 0;
   border: 0;
   background: none;
@@ -1308,15 +1342,43 @@ body:has(.popup) {
   transition: none;
 }
 
+/* HOTP '다음 코드': 타이머 칸과 같은 높이의 작은 알약 단추 */
 .popup button.refresh {
-  width: 30px;
-  height: 30px;
-  padding: 0;
+  min-width: 32px;
+  height: 28px;
+  padding: 0 10px 0 8px;
   border: 0;
-  color: var(--sub);
-  display: grid;
-  place-items: center;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.popup button.refresh:hover {
+  background: var(--pop-hover);
+}
+
+.popup button.refresh svg.i {
+  width: 14px;
+  height: 14px;
+}
+
+.popup .badge-hotp {
+  flex: none;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  color: var(--fg);
 }
 
 .popup button.fill {
@@ -1373,7 +1435,7 @@ body:has(.popup) {
   gap: 6px;
 }
 
-.popup .row.copied button.code {
+.popup .row.copied .code-line {
   display: none;
 }
 
@@ -1381,7 +1443,7 @@ body:has(.popup) {
 .popup .toast {
   position: fixed;
   left: 50%;
-  bottom: 18px;
+  bottom: calc(18px + var(--sel-h, 0px));
   z-index: 60;
   transform: translateX(-50%);
   pointer-events: none;
@@ -1399,7 +1461,7 @@ body:has(.popup) {
 
 /* 복사 알림과 되돌리기 알림이 함께 보이면 복사 알림을 위로 올린다. */
 .popup .toast.raised {
-  bottom: 62px;
+  bottom: calc(62px + var(--sel-h, 0px));
 }
 
 .popup .toast.undo {
@@ -1810,6 +1872,49 @@ body:has(.popup) {
   .popup button.fill svg.i {
     display: block;
   }
+
+  .popup button.refresh {
+    padding: 0;
+    width: 32px;
+  }
+
+  .popup button.refresh .refresh-text {
+    display: none;
+  }
+
+  /* 마지막 5초의 '다음 코드'는 이름 줄 오른쪽으로 올린다(두 코드가 한 줄에 안 들어감).
+     줄 높이는 그대로 둬서 끌어 옮기기 좌표가 바뀌지 않게 한다. */
+  .popup .row.urgent .who {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 6px;
+  }
+
+  .popup .row.urgent:not(.copied) .code-line {
+    display: contents;
+  }
+
+  .popup .row.urgent .who > .copied-mark {
+    grid-column: 1 / -1;
+  }
+
+  .popup .row.urgent .who > .nm,
+  .popup .row.urgent .who > .row-main {
+    grid-row: 1;
+    grid-column: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .popup .row.urgent button.next {
+    grid-row: 1;
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .popup .row.urgent button.code {
+    grid-column: 1 / -1;
+  }
 }
 
 /* 긴 코드는 첫 행 폭을 쓰고, 넣기·타이머·메뉴는 아래 행에 둔다. */
@@ -1884,9 +1989,41 @@ body:has(.popup) {
   background: var(--hover);
 }
 
+/* 계정 일(추가·계정)과 관리 일(백업·보안·설정)을 선 하나로 나눈다. */
+@media (min-width: 601px) {
+  .manage-nav a[data-section-link='backup'] {
+    margin-top: 10px;
+    position: relative;
+  }
+
+  .manage-nav a[data-section-link='backup']::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    inset-inline: 10px;
+    border-top: 1px solid var(--border);
+  }
+}
+
 .manage-nav a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
+}
+
+/* 복구 코드 확인 단계 동안 목차를 막는다(M2). */
+.manage-nav a[aria-disabled='true'] {
+  pointer-events: none;
+}
+
+.manage-nav a[aria-disabled='true']:not([aria-current='true']) {
+  opacity: 0.45;
+}
+
+.manage-nav [data-role='nav-locked-note'] {
+  margin: 0 0 8px;
+  padding: 0 10px;
+  font-size: 12px;
+  color: var(--faint);
 }
 
 .manage-nav a[aria-current='true'] {
@@ -1928,14 +2065,11 @@ body:has(.popup) {
   font-size: 15px;
 }
 
+/* 본문 폭은 모든 칸이 같다(권한 표만 넓던 것을 맞춤). */
 .manage-main > div {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-width: 640px;
-}
-
-.manage-main > .permissions {
   max-width: 760px;
 }
 
@@ -1989,7 +2123,7 @@ body:has(.popup) {
 }
 
 :is(.manage-main, [data-app='capture'], .passkey) button:disabled {
-  opacity: 0.4;
+  opacity: 0.55;
   cursor: default;
 }
 
@@ -2103,7 +2237,7 @@ body:has(.popup) {
 }
 
 .manage-main label.check.switch input[type='checkbox']:disabled {
-  opacity: 0.4;
+  opacity: 0.55;
   cursor: default;
 }
 
@@ -2245,6 +2379,70 @@ body:has(.popup) {
   color: var(--fg);
   font-weight: 600;
   border-bottom-color: var(--fg);
+}
+
+/* 관리 탭 하위 칸 탭(#영역/하위) */
+.sub-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sub-tabs a {
+  margin-bottom: -1px;
+  padding: 8px 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.sub-tabs a:hover {
+  color: var(--fg);
+}
+
+.sub-tabs a[aria-selected='true'] {
+  color: var(--fg);
+  font-weight: 600;
+  border-bottom-color: var(--fg);
+}
+
+.sub-tabs a[aria-disabled='true'] {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* 화면 맨 아래 위험 구역 */
+.danger-zone {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--danger, #d33) 40%, transparent);
+}
+
+/* 위험 구역 제목은 화면마다 같은 크기·색(대비를 맞춘 --red) */
+.danger-zone > :is(h2, h3) {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--red);
+}
+
+details.danger-zone > summary {
+  color: var(--danger, #d33);
+  cursor: pointer;
+}
+
+/* 확인 줄: 왼쪽 취소, 오른쪽 위험 확인 */
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* 계정 목록 위 권장 작업 띠 */
+.advisor-band {
+  margin-bottom: 12px;
 }
 
 .add-panel,
@@ -2764,10 +2962,12 @@ body:has(.popup) {
   gap: 12px;
 }
 
+/* 강도 표시는 위 비밀번호 칸에 붙인다(두 칸 사이가 다른 양식보다 넓어지지 않게). */
 .lock-strength {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin: -6px 0 0;
   min-height: 18px;
   font-size: 12px;
   color: var(--muted);
@@ -2784,6 +2984,11 @@ body:has(.popup) {
 }
 
 .lock-strength-bar[hidden] {
+  display: none;
+}
+
+/* 아직 입력이 없으면 강도 줄을 접어 두 칸 사이가 비지 않게 한다. */
+.lock-strength:has(.lock-strength-bar[hidden]) {
   display: none;
 }
 
@@ -3078,7 +3283,7 @@ body:has(.popup) {
 
 /* 초기화 화면 */
 .reset button.danger:disabled {
-  opacity: 0.4;
+  opacity: 0.55;
 }
 
 /* QR 칸 · 카메라 */
@@ -3233,6 +3438,7 @@ body:has(.popup) {
   grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(0, 1fr);
   align-items: center;
   flex: none;
+  border-bottom: 1px solid var(--line);
   min-height: 52px;
   padding: 0 10px 0 6px;
 }
@@ -3446,14 +3652,29 @@ body:has(.popup) {
 }
 
 .popup-screen .screen-body > .screen-links {
-  gap: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.popup-screen .screen-links > .screen-group {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border-radius: 12px;
   background: var(--surface);
   box-shadow: 0 0 0 0.5px var(--line);
 }
 
-.popup-screen .screen-links > button {
+.popup-screen .screen-links > .screen-group > h2 {
+  margin: 0;
+  padding: 10px 14px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sub);
+}
+
+.popup-screen .screen-group > button {
   display: flex;
   align-items: center;
   align-self: stretch;
@@ -3467,11 +3688,11 @@ body:has(.popup) {
   color: var(--fg);
 }
 
-.popup-screen .screen-links > button + button {
+.popup-screen .screen-group > button + button {
   border-top: 0.5px solid var(--line);
 }
 
-.popup-screen .screen-links > button::after {
+.popup-screen .screen-group > button::after {
   content: '›';
   margin-inline-start: auto;
   color: var(--sub);
@@ -3479,7 +3700,7 @@ body:has(.popup) {
   line-height: 1;
 }
 
-:root[dir='rtl'] .popup-screen .screen-links > button::after {
+:root[dir='rtl'] .popup-screen .screen-group > button::after {
   content: '‹';
 }
 
@@ -3533,4 +3754,149 @@ body:has(.popup) {
   .popup .note.review::after { animation: none; }
   .popup-screen .screen-body label.check.switch input,
   .popup-screen .screen-body label.check.switch input::before { transition: none; }
+}
+
+/* 초기화 단계 안내 · 미리보기 */
+.reset-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.reset-steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reset-steps li[data-state='current'] {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.reset-steps li[data-state='done'] {
+  color: var(--ok);
+}
+
+.reset-step-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 11px;
+}
+
+.reset-steps li[data-state='current'] .reset-step-mark {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-strong);
+}
+
+.reset-preview {
+  opacity: 0.55;
+}
+
+/* 스냅샷 전체 복원 확인: 줄 안에서 한 줄을 다 쓴다. */
+.snapshot-confirm {
+  flex-basis: 100%;
+}
+
+/* 1.0.6 묶음 3: 휴지통 행(복원 + ⋯), 영구 삭제 확인, 비우기 위험 구역 */
+.trash .trash-list { overflow: visible; }
+.trash-row-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.trash-account-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.trash-row-main button { align-self: center; white-space: nowrap; }
+.trash-more-wrap { position: relative; }
+.trash .trash-more-wrap > .menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: auto;
+  inset-inline-end: 0;
+  z-index: 40;
+  width: max-content;
+  min-width: 0;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--menu);
+  box-shadow: 0 0 0 1px var(--line), 0 8px 20px var(--drag-shadow);
+}
+.trash .menu button.mi { border: 0; }
+.trash-confirm { width: 100%; }
+
+/* 묶음 3: 팝업 선택 바(목록 아래 고정), 계정 메뉴 더 보기, QR 경고, 공유 고급 */
+.popup .sel-tools.sel-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--pop-bg);
+}
+.popup .sel-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  white-space: nowrap;
+}
+.popup .sel-bar .sel-count {
+  flex: none;
+  margin-inline-end: auto;
+  font-variant-numeric: tabular-nums;
+}
+.popup .sel-bar button { display: inline-flex; align-items: center; justify-content: center; }
+.popup .sel-footer .sel-group { max-height: 28vh; overflow-y: auto; }
+.popup .sel-footer .confirm-actions { margin-top: 6px; }
+.popup .row-menu [data-role="menu-back"] svg.i { transform: rotate(180deg); }
+.popup .row-menu [data-role="menu-more"] > span:last-child { margin-inline-start: auto; }
+.popup .ovl [data-role="qr-warning"] {
+  padding: 8px 12px;
+  border-inline-start: 3px solid var(--accent);
+  line-height: 1.4;
+}
+.popup [data-role="share-advanced"] > summary { cursor: pointer; }
+.popup [data-role="share-advanced"][open] > :is(.share-field, p) { margin-block-start: 8px; }
+
+/* 묶음 3: 끌어 놓기 파일 칸, 추가 화면 고급 접기·오류 칸 */
+.file-drop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1.5px dashed var(--faint);
+  border-radius: 12px;
+  text-align: center;
+}
+.file-drop.over { border-color: var(--accent); background: var(--sunk); }
+.file-drop > input[hidden],
+.file-drop-names:empty { display: none; }
+.file-drop-names { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; }
+[data-role="add-advanced"] > summary { cursor: pointer; }
+[data-role="add-advanced"][open] > :not(summary) { margin-block-start: 10px; }
+.field[aria-invalid="true"] {
+  border-color: var(--warn);
+  box-shadow: 0 0 0 1px var(--warn);
 }

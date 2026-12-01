@@ -17,7 +17,7 @@ type View =
   | { kind: 'off' }
   | { kind: 'on'; credIds: string[] };
 
-export function LockSection() {
+export function LockSection({ part }: { part: 'lock' | 'access' }) {
   const t = useT();
   const [view, setView] = useState<View>({ kind: 'loading' });
   const [setup, setSetup] = useState(false);
@@ -98,7 +98,8 @@ export function LockSection() {
           }}
         />
       )}
-      {view.kind === 'off' && !showRecovery && (
+      {view.kind === 'off' && !showRecovery && part === 'lock' && <EnableForm t={t} onEnabled={(code) => setRecovery({ code })} />}
+      {view.kind === 'off' && !showRecovery && part === 'access' && (
         <>
           <section data-role="fill-default-info">
             <h2>{t('lock.basicFill.title')}</h2>
@@ -111,11 +112,10 @@ export function LockSection() {
               {t('lock.codeAccess.setup')}
             </button>}
           </section>
-          <EnableForm t={t} onEnabled={(code) => setRecovery({ code })} />
         </>
       )}
       {view.kind === 'on' && !showRecovery && (
-        <LockedPanel t={t} credIds={view.credIds} onRecoveryCode={(code, commit) => setRecovery({ code, commit })} onSetup={() => setSetup(true)} />
+        <LockedPanel t={t} part={part} credIds={view.credIds} onRecoveryCode={(code, commit) => setRecovery({ code, commit })} onSetup={() => setSetup(true)} />
       )}
     </div>
   );

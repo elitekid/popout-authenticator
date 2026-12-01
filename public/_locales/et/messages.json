@@ -4,7 +4,7 @@
   "appDesc": { "message": "Avatud lähtekoodiga 2FA-autentija. Ühekordsed koodid hüpikaknas, aknas või külgpaneelil, salasõnalukk ja varukoopiate import." },
   "cmdExecuteAction": { "message": "Ava hüpikaken" },
   "cmdQuickFill": { "message": "Täida sellel lehel 2FA-kood" },
-  "cmdScanQr": { "message": "Skanni ekraanil olev QR-kood" },
+  "cmdScanQr": { "message": "Skanni QR-kood ekraanilt" },
   "cmdAutofill": { "message": "Täida kõige paremini sobiva konto kood" },
   "cmdHideCodes": { "message": "Peida või näita koode" },
   "cmdOpenWindow": { "message": "Ava eraldi aknas" },

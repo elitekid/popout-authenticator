@@ -8,7 +8,6 @@ import { BROWSER_TARGET } from '../../../core/browser';
 import { siteUrl } from '../../popup/logic';
 
 import { InfoCard, RateCard } from './AboutCards';
-import { AdvisorPanel } from './AdvisorPanel';
 import { ClockPanel } from './ClockPanel';
 import { DisplayPanel } from './DisplayPanel';
 import { FieldButtonsPanel } from './FieldButtonsPanel';
@@ -53,7 +52,7 @@ function ShortcutsBlock({ t }: { t: ReturnType<typeof useT> }) {
   };
 
   return (
-    <div data-role="settings-shortcuts">
+    <section data-role="settings-shortcuts">
       <p class="muted" data-role="settings-shortcuts-hint">{t('settings.shortcuts.hint')}</p>
       {rows.length > 0 && (
         <ul class="muted">
@@ -67,11 +66,16 @@ function ShortcutsBlock({ t }: { t: ReturnType<typeof useT> }) {
       <button type="button" class="link" data-role="settings-shortcuts-open" onClick={open}>
         {t('settings.shortcuts.open')}
       </button>
-    </div>
+    </section>
   );
 }
 
-export function SettingsSection() {
+export type SettingsPart = 'display' | 'input' | 'sync' | 'about';
+
+// 칸마다 준비를 기다릴 패널 비트(sync 1, clock 2, fieldButtons 8). display·about 은 기다릴 패널이 없다.
+const NEEDED: Record<SettingsPart, number> = { display: 0, input: 2 | 8, sync: 1, about: 0 };
+
+export function SettingsSection({ part }: { part: SettingsPart }) {
   const t = useT();
   // null: 아직 설정을 읽지 못함
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -86,7 +90,6 @@ export function SettingsSection() {
   const [readyPanels, setReadyPanels] = useState(0);
   const syncReady = useCallback(() => setReadyPanels((value) => value | 1), []);
   const clockReady = useCallback(() => setReadyPanels((value) => value | 2), []);
-  const advisorReady = useCallback(() => setReadyPanels((value) => value | 4), []);
   const fieldButtonsReady = useCallback(() => setReadyPanels((value) => value | 8), []);
 
   useEffect(() => {
@@ -106,7 +109,9 @@ export function SettingsSection() {
     };
   }, [retry]);
 
+  // 평가 카드는 '정보' 칸에만 있으니 그 칸일 때만 읽고 구독한다.
   useEffect(() => {
+    if (part !== 'about') return;
     let alive = true;
     // 읽기 실패는 평가 전으로 보지 않고 아래 자리 유지
     void chrome.storage.local.get('reviewDismissed').then((r) => {
@@ -120,7 +125,7 @@ export function SettingsSection() {
       alive = false;
       chrome.storage.onChanged.removeListener(onChanged);
     };
-  }, []);
+  }, [part]);
 
   const save = (patch: Partial<Settings>) => {
     if (settings === null) return Promise.resolve();
@@ -140,12 +145,15 @@ export function SettingsSection() {
     }).finally(() => { pending.current--; });
   };
 
+  const needed = NEEDED[part];
+  const ready = (readyPanels & needed) === needed;
+
   useEffect(() => {
-    if (readyPanels !== 15 || new URLSearchParams(location.search).get('panel') !== 'privacy') return;
+    if (part !== 'input' || !ready || new URLSearchParams(location.search).get('panel') !== 'privacy') return;
     const toggle = document.querySelector<HTMLInputElement>('[data-role="settings-clipboard-clear"]');
     toggle?.scrollIntoView({ block: 'center' });
     toggle?.focus();
-  }, [readyPanels]);
+  }, [part, ready]);
 
   if (settings === null || policy === null) return (
     <div class="screen-loading" role={loadFailed ? 'alert' : 'status'}>
@@ -159,20 +167,34 @@ export function SettingsSection() {
   const rateCard = <RateCard t={t} />;
 
   return (
-    <div class="settings" aria-busy={readyPanels !== 15}>
-      {readyPanels !== 15 && <div class="screen-loading" role="status">{t('popup.loading')}</div>}
-      <div class="settings-panels" hidden={readyPanels !== 15}>
+    <div class="settings" aria-busy={!ready}>
+      {!ready && <div class="screen-loading" role="status">{t('popup.loading')}</div>}
+      <div class="settings-panels" hidden={!ready}>
         {saveFailed && <p class="error" role="alert" data-role="settings-save-error">{t('add.error.save')}</p>}
-        {!reviewDismissed && rateCard}
-        <DisplayPanel t={t} settings={settings} policy={policy} save={save} />
-        <SyncPanel t={t} settings={settings} policy={policy} save={save} onReady={syncReady} />
-        <PrivacyPanel t={t} settings={settings} policy={policy} save={save} />
-        <FieldButtonsPanel t={t} onReady={fieldButtonsReady} ready={readyPanels === 15} />
-        <ClockPanel t={t} enabled={settings.clockCheck} save={save} onReady={clockReady} />
-        <AdvisorPanel t={t} onReady={advisorReady} />
-        {(BROWSER_TARGET === 'chrome' || BROWSER_TARGET === 'edge') && <ShortcutsBlock t={t} />}
-        {reviewDismissed && rateCard}
-        <InfoCard t={t} helpUrl={siteUrl(lang, 'guides')} siteHref={siteUrl(lang, 'home')} feedbackUrl={feedbackUrl} />
+        {part === 'display' && (
+          <>
+            <DisplayPanel t={t} settings={settings} policy={policy} save={save} />
+            {(BROWSER_TARGET === 'chrome' || BROWSER_TARGET === 'edge') && <ShortcutsBlock t={t} />}
+          </>
+        )}
+        {part === 'input' && (
+          <>
+            <PrivacyPanel t={t} settings={settings} policy={policy} save={save} />
+            <FieldButtonsPanel t={t} onReady={fieldButtonsReady} ready={ready} />
+            <ClockPanel t={t} enabled={settings.clockCheck} save={save} onReady={clockReady} />
+            <p class="muted" data-role="settings-input-access">
+              <a href="#security/access">{t('settings.input.accessHint')}</a>
+            </p>
+          </>
+        )}
+        {part === 'sync' && <SyncPanel t={t} settings={settings} policy={policy} save={save} onReady={syncReady} />}
+        {part === 'about' && (
+          <>
+            {!reviewDismissed && rateCard}
+            <InfoCard t={t} helpUrl={siteUrl(lang, 'guides')} siteHref={siteUrl(lang, 'home')} feedbackUrl={feedbackUrl} />
+            {reviewDismissed && rateCard}
+          </>
+        )}
       </div>
     </div>
   );

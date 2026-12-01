@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { AccountHistoryError, createAccountHistory, type AccountHistorySession, type HistoryEntry, type HistoryPreview } from '../../../store/account-history';
+import { useScreenContext } from '../../shared/screen-context';
 import { useT } from '../../shared/use-t';
 
 export function HistoryPanel({ accountId, onDone }: { accountId: string; onDone?: () => void }) {
   const t = useT();
+  const { navigate } = useScreenContext();
+  const [dateTime, setDateTime] = useState<Intl.DateTimeFormat | null>(null);
+  useEffect(() => {
+    setDateTime(new Intl.DateTimeFormat(document.documentElement.lang || undefined, {
+      dateStyle: 'medium', timeStyle: 'medium',
+    }));
+  }, [t]);
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -164,7 +172,7 @@ export function HistoryPanel({ accountId, onDone }: { accountId: string; onDone?
 
   return (
     <section class="account-history" data-role="account-history">
-      <h2>{t('history.title')}</h2>
+      {!navigate && <h2>{t('history.title')}</h2>}
       <p class="muted">{t('history.intro')}</p>
       {busy && <p class="muted" role="status">{t('popup.loading')}</p>}
       {error && <p class="error" role="alert">{t(error)}</p>}
@@ -173,10 +181,12 @@ export function HistoryPanel({ accountId, onDone }: { accountId: string; onDone?
       <ul class="history-list">
         {entries.map((entry) => (
           <li class="history-entry" key={entry.id} data-role="history-entry" data-id={entry.id}>
-            <time dateTime={new Date(entry.takenAt).toISOString()}>{new Date(entry.takenAt).toLocaleString()}</time>
-            {entry.status === 'changed' ? (
-              <p>{entry.fields.map((field) => t(`history.field.${field}`)).join(' · ')}</p>
-            ) : <p class="muted">{t(`history.${entry.status}`)}</p>}
+            <p>
+              <time dateTime={new Date(entry.takenAt).toISOString()}>{dateTime?.format(entry.takenAt)}</time>
+              {' · '}
+              {entry.status === 'changed' ? entry.fields.map((field) => t(`history.field.${field}`)).join(' · ')
+                : <span class="muted">{t(`history.${entry.status}`)}</span>}
+            </p>
             {(entry.status === 'changed' || entry.status === 'passwordNeeded') && (
               <button type="button" data-role="history-preview" disabled={busy} onClick={() => void preview(entry.id)}>{t('history.preview')}</button>
             )}

@@ -19,7 +19,8 @@ export function SyncPanel({ t, settings, policy, save, onReady }: PanelProps & {
   const [status, setStatus] = useState<SyncStatus | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [ack, setAck] = useState(false);
+  // 동기화 데이터 지우기 확인 줄이 열려 있음
+  const [confirming, setConfirming] = useState(false);
   const [cleared, setCleared] = useState(false);
   // Firefox 데이터 전송 동의. 다른 브라우저는 늘 true.
   const [consent, setConsent] = useState(true);
@@ -98,7 +99,7 @@ export function SyncPanel({ t, settings, policy, save, onReady }: PanelProps & {
     setFailed(false);
     try {
       await deleteSyncData();
-      setAck(false);
+      setConfirming(false);
       setCleared(true);
     } catch {
       setFailed(true);
@@ -165,7 +166,7 @@ export function SyncPanel({ t, settings, policy, save, onReady }: PanelProps & {
             ? t('settings.sync.status.unknown')
             : t(`settings.sync.status.${shownStatus}`)}
       </p>
-      {needsLock && <a href="#lock" data-role="settings-sync-lock">{t('add.policy.openLock')}</a>}
+      {needsLock && <a href="#security/lock" data-role="settings-sync-lock">{t('add.policy.openLock')}</a>}
       {needsConsent && (
         <button type="button" class="primary" data-role="settings-sync-consent" disabled={busy} onClick={allow}>
           {t('popup.tabs.allow')}
@@ -174,32 +175,41 @@ export function SyncPanel({ t, settings, policy, save, onReady }: PanelProps & {
       <button type="button" data-role="settings-sync-now" disabled={busy || !settings.syncEnabled || needsLock || needsConsent} onClick={() => void runNow()}>
         {t('settings.sync.now')}
       </button>
-      <label class="check">
-        <input
-          type="checkbox"
-          data-role="settings-sync-clear-ack"
-          checked={ack}
-          onChange={(e) => {
-            setAck(e.currentTarget.checked);
-            setCleared(false);
-          }}
-        />
-        <span>{t('settings.sync.clearAck')}</span>
-      </label>
-      <button
-        type="button"
-        class="danger"
-        data-role="settings-sync-clear"
-        disabled={!ack || busy}
-        onClick={() => void clear()}
-      >
-        {t('settings.sync.clear')}
-      </button>
-      {cleared && (
-        <p class="ok" data-role="settings-sync-cleared">
-          {t('settings.sync.cleared')}
-        </p>
-      )}
+      <section class="danger-zone" data-role="settings-sync-danger">
+        <h3>{t('common.dangerZone')}</h3>
+        {!confirming && (
+          <button
+            type="button"
+            class="danger"
+            data-role="settings-sync-clear"
+            disabled={busy}
+            onClick={() => {
+              setConfirming(true);
+              setCleared(false);
+            }}
+          >
+            {t('settings.sync.clear')}
+          </button>
+        )}
+        {confirming && (
+          <div data-role="settings-sync-clear-row">
+            <p>{t('settings.sync.clearConfirm')}</p>
+            <div class="confirm-actions">
+              <button type="button" data-role="settings-sync-clear-cancel" disabled={busy} onClick={() => setConfirming(false)}>
+                {t('accounts.cancel')}
+              </button>
+              <button type="button" class="danger" data-role="settings-sync-clear-confirm" disabled={busy} onClick={() => void clear()}>
+                {t('settings.sync.clear')}
+              </button>
+            </div>
+          </div>
+        )}
+        {cleared && (
+          <p class="ok" data-role="settings-sync-cleared">
+            {t('settings.sync.cleared')}
+          </p>
+        )}
+      </section>
     </section>
   );
 }

@@ -320,7 +320,7 @@ export function App() {
       {phase === 'blocked' && (
         <div class="notice" data-role="policy-need-password">
           <p>{t('add.policy.needPassword')}</p>
-          <a href={chrome.runtime.getURL('manage.html#lock')}>{t('add.policy.openLock')}</a>
+          <a href={chrome.runtime.getURL('manage.html#security/lock')}>{t('add.policy.openLock')}</a>
         </div>
       )}
       {phase === 'display' && (

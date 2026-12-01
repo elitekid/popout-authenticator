@@ -72,12 +72,11 @@ export async function runAddScenario(session) {
     const page = await browser.newPage();
     pages.push(page);
     page.on('pageerror', (err) => problems.push(`add pageerror: ${err.message}`));
-    await page.goto(`${origin}/manage.html#add`, { waitUntil: session.navigationWait ?? 'load' });
+    // 1.0.6: 백업 파일 가져오기는 백업·복원 › 가져오기·비교에 있다.
+    await page.goto(`${origin}/manage.html#backup/import`, { waitUntil: session.navigationWait ?? 'load' });
     await focusPage(page);
-    await page.waitForSelector('[data-section="add"] .add-tabs', { timeout: 10000 });
 
     const startedAt = Date.now();
-    await page.click('[data-role="tab-file"]');
     const input = await page.waitForSelector('[data-role="file-input"]', { timeout: 5000 });
     await uploadFixture(input, FIXTURE, session);
 
@@ -104,9 +103,7 @@ export async function runAddScenario(session) {
     // 새 형식 묶음
     const made = await writeNewFormatFiles();
     try {
-      await page.goto(`${origin}/manage.html#add`, { waitUntil: session.navigationWait ?? 'load' });
-      await page.waitForSelector('[data-section="add"] .add-tabs', { timeout: 10000 });
-      await page.click('[data-role="tab-file"]');
+      await page.goto(`${origin}/manage.html#backup/import`, { waitUntil: session.navigationWait ?? 'load' });
       const more = await page.waitForSelector('[data-role="file-input"]', { timeout: 5000 });
       await uploadFixture(more, made.paths, session);
       await page.waitForSelector('[data-role="password"]', { timeout: 10000 });
@@ -129,8 +126,6 @@ export async function runAddScenario(session) {
 
       // 여러 파일 중 잠긴 파일의 비밀번호를 취소해도 나머지 파일 결과가 남아야 한다.
       await page.reload({ waitUntil: session.navigationWait ?? 'load' });
-      await page.waitForSelector('[data-section="add"] .add-tabs', { timeout: 10000 });
-      await page.click('[data-role="tab-file"]');
       const again = await page.waitForSelector('[data-role="file-input"]', { timeout: 5000 });
       await uploadFixture(again, made.paths, session);
       await page.waitForSelector('[data-role="cancel-password"]', { timeout: 10000 });

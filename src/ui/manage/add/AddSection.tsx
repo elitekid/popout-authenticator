@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { memo } from 'preact/compat';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { makeDraft, type AccountDraft } from '../../../core/account';
 import { encodeBase32, parseSecret } from '../../../core/base32';
 import { WrongSecretError } from '../../../core/crypto/errors';
@@ -24,6 +24,7 @@ import {
   readVaultFile,
   updateAccounts,
 } from '../../../store/vault';
+import { FileDrop } from '../../shared/FileDrop';
 import { UnlockForm } from '../../shared/UnlockForm';
 import { useClockCorrection } from '../../shared/use-clock';
 import { useT } from '../../shared/use-t';
@@ -32,7 +33,7 @@ import { formatCode } from '../../popup/logic';
 import { QrPanel } from './QrPanel';
 
 type T = ReturnType<typeof useT>;
-type Tab = 'manual' | 'links' | 'file' | 'qr';
+type Tab = 'manual' | 'links' | 'qr';
 type Batch = { drafts: AccountDraft[]; meta: ImportMeta[]; failed: ImportFailure[] };
 type Item = { name: string; bytes: Uint8Array };
 
@@ -62,8 +63,10 @@ type Form = {
   counter: string;
 };
 type TextKey = 'issuer' | 'label' | 'secret' | 'digits' | 'period' | 'counter';
+type FormError = { field: TextKey; message: string };
 
-const TABS: Tab[] = ['manual', 'links', 'file', 'qr'];
+// 백업 파일 가져오기는 백업·복원 › 가져오기·비교(fileOnly)로 옮겼다.
+const TABS: Tab[] = ['manual', 'links', 'qr'];
 const TYPES: { id: AccountType; name: string }[] = [
   { id: 'totp', name: 'TOTP' },
   { id: 'hotp', name: 'HOTP' },
@@ -88,12 +91,12 @@ function maskSecret(source: string): string {
   return source.replace(/(secret|data)=[^&\s]*/gi, '$1=•••');
 }
 
-function formErrorKey(error: unknown): string {
+function invalidField(error: unknown): TextKey {
   const message = error instanceof Error ? error.message : '';
-  if (message.includes('digits')) return 'add.error.digits';
-  if (message.includes('period')) return 'add.error.period';
-  if (message.includes('counter')) return 'add.error.counter';
-  return 'add.error.secret';
+  if (message.includes('digits')) return 'digits';
+  if (message.includes('period')) return 'period';
+  if (message.includes('counter')) return 'counter';
+  return 'secret';
 }
 
 // 해석기의 내부 영문 오류는 UI에서 번역한다. QR 화면에서 이미 번역한 안내는 유지한다.
@@ -112,16 +115,19 @@ function importFailureMessage(reason: string, t: T, fallback = 'add.error.link')
 const translateFailures = (failed: ImportFailure[], t: T, fallback?: string): ImportFailure[] =>
   failed.map((failure) => ({ ...failure, reason: importFailureMessage(failure.reason, t, fallback) }));
 
-export function AddSection({ initialTab, onDone }: { initialTab?: Tab; onDone?: () => void; children?: ComponentChildren } = {}) {
+export function AddSection({ initialTab, onDone, fileOnly = false }: {
+  initialTab?: Tab; onDone?: () => void; fileOnly?: boolean; children?: ComponentChildren;
+} = {}) {
   const t = useT();
-  const { toolbarPopup } = useScreenContext();
-  // 팝업의 카메라 단추가 ?tab=qr 로 열면 QR 칸에서 시작한다.
-  const [tab, setTab] = useState<Tab>(() =>
-    initialTab ?? (new URLSearchParams(location.search).get('tab') === 'file' ? 'file' :
-      new URLSearchParams(location.search).get('tab') === 'qr' ? 'qr' : 'manual'),
-  );
+  const { toolbarPopup, navigate } = useScreenContext();
+  // 팝업의 카메라 단추가 ?tab=qr 로 열면 QR 칸에서 시작한다. 예전 'file' 은 직접 입력으로 연다.
+  const [tab, setTab] = useState<Tab>(() => {
+    const wanted = initialTab ?? new URLSearchParams(location.search).get('tab');
+    return wanted === 'links' || wanted === 'qr' ? wanted : 'manual';
+  });
   const [form, setForm] = useState<Form>(EMPTY_FORM);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<FormError | null>(null);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [linksText, setLinksText] = useState('');
   const [ask, setAsk] = useState<Ask | null>(null);
   const [password, setPassword] = useState('');
@@ -134,6 +140,16 @@ export function AddSection({ initialTab, onDone }: { initialTab?: Tab; onDone?: 
   const revealResult = useRef(false);
   const privacyEpoch = useRef(0);
   const [locked, setLocked] = useState<{ retry: () => void } | null>(null);
+  // 같은 화면의 다른 잠금 해제 양식(가져오기·비교 칸)으로 풀어도 보류한 가져오기를 한 번만 이어 간다.
+  const lockedRef = useRef(locked);
+  lockedRef.current = locked;
+  const resume = () => {
+    const l = lockedRef.current;
+    if (!l) return;
+    lockedRef.current = null;
+    setLocked(null);
+    l.retry();
+  };
   const [busy, setBusy] = useState(false);
   const scanQueue = useRef<Promise<void>>(Promise.resolve());
   // 관리자 정책: 비밀번호를 강제하는데 잠금이 꺼져 있으면 추가 입력 대신 안내를 보인다.
@@ -163,6 +179,7 @@ export function AddSection({ initialTab, onDone }: { initialTab?: Tab; onDone?: 
         setPassword('');
         setAsk(null);
       }
+      if (area === 'session' && changes.vaultKey?.newValue) resume();
     };
     chrome.storage.onChanged.addListener(onSession);
     return () => {
@@ -240,11 +257,16 @@ export function AddSection({ initialTab, onDone }: { initialTab?: Tab; onDone?: 
     }
   };
 
+  const reportFieldError = (field: TextKey, message = `add.error.${field}`) => {
+    setFormError({ field, message });
+    if (field === 'digits' || field === 'period' || field === 'counter') setAdvancedOpen(true);
+  };
+
   const setField = (key: TextKey, value: string) => {
     if (/^\s*otpauth:\/\//i.test(value)) {
       try {
         const d = parseOtpauth(value);
-        setForm({
+        const next = {
           issuer: d.issuer,
           label: d.label,
           secret: encodeBase32(d.secret),
@@ -253,16 +275,21 @@ export function AddSection({ initialTab, onDone }: { initialTab?: Tab; onDone?: 
           digits: String(d.digits),
           period: String(d.period),
           counter: String(d.counter ?? 0),
-        });
+        };
+        setForm(next);
+        if (next.type !== EMPTY_FORM.type || next.algorithm !== EMPTY_FORM.algorithm ||
+            next.digits !== EMPTY_FORM.digits || next.period !== EMPTY_FORM.period ||
+            next.counter !== EMPTY_FORM.counter) setAdvancedOpen(true);
         setFormError(null);
       } catch {
         // 앞서 채운 다른 계정이 그대로 저장되지 않게 비밀키를 비운다.
         setForm((f) => ({ ...f, secret: '' }));
-        setFormError('add.error.link');
+        reportFieldError(key, 'add.error.link');
       }
       return;
     }
     setForm((f) => ({ ...f, [key]: value }));
+    if (formError?.field === key) setFormError(null);
   };
 
   const saveManual = () => {
@@ -283,7 +310,7 @@ export function AddSection({ initialTab, onDone }: { initialTab?: Tab; onDone?: 
         ...(type === 'hotp' ? { counter: Number(form.counter) } : {}),
       });
     } catch (error) {
-      setFormError(formErrorKey(error));
+      reportFieldError(invalidField(error));
       return;
     }
     setFormError(null);
@@ -336,9 +363,7 @@ export function AddSection({ initialTab, onDone }: { initialTab?: Tab; onDone?: 
     } finally { setBusy(false); }
   };
 
-  const onFiles = async (input: HTMLInputElement) => {
-    const files = Array.from(input.files ?? []);
-    input.value = '';
+  const onFiles = async (files: File[]) => {
     if (files.length === 0 || busy) return;
     setBusy(true);
     reset();
@@ -400,7 +425,7 @@ export function AddSection({ initialTab, onDone }: { initialTab?: Tab; onDone?: 
       <div class="add" data-section="add">
         <div class="notice" data-role="policy-need-password">
           <p>{t('add.policy.needPassword')}</p>
-          <a href="#lock">{t('add.policy.openLock')}</a>
+          <a href="#security/lock">{t('add.policy.openLock')}</a>
         </div>
       </div>
     );
@@ -424,7 +449,14 @@ export function AddSection({ initialTab, onDone }: { initialTab?: Tab; onDone?: 
           {result.duplicates > 0 && <p>{t('add.duplicates', { n: result.duplicates })}</p>}
           {result.failed.length > 0 && <p>{t('add.failures', { n: result.failed.length })}</p>}
           <button type="button" class="primary" data-role="add-done" disabled={busy}
-            onClick={() => { if (onDone) onDone(); else location.hash = 'accounts'; }}>
+            onClick={() => {
+              // 백업 화면 안(onDone 없음)에서는 계정 목록으로 간다. 팝업은 location.hash 를 듣지 않는다.
+              // 작업 창은 닫는다(주소가 그대로라 다시 열 때 다른 화면을 앞으로 가져오지 않게).
+              if (onDone) onDone();
+              else if (new URLSearchParams(location.search).get('compact') === '1') window.close();
+              else if (navigate) navigate('accounts', 'list');
+              else location.hash = 'accounts/list';
+            }}>
             {t('add.done')}
           </button>
           {result.failed.length > 0 && (
@@ -448,27 +480,37 @@ export function AddSection({ initialTab, onDone }: { initialTab?: Tab; onDone?: 
             onFixed={(next) => setVerify((list) => list.map((a) => a.id === next.id ? next : a))} />}
         </div>
       )}
-      <div class="add-tabs" role="tablist">
-        {TABS.map((id) => (
-          <button
-            type="button"
-            key={id}
-            role="tab"
-            data-role={`tab-${id}`}
-            aria-selected={tab === id}
-            disabled={busy}
-            onClick={() => setTab(id)}
-          >
-            {t(`add.tab.${id}`)}
-          </button>
-        ))}
-      </div>
+      {!fileOnly && (
+        <>
+          <div class="add-tabs" role="tablist">
+            {TABS.map((id) => (
+              <button
+                type="button"
+                key={id}
+                role="tab"
+                data-role={`tab-${id}`}
+                aria-selected={tab === id}
+                disabled={busy}
+                onClick={() => setTab(id)}
+              >
+                {t(`add.tab.${id}`)}
+              </button>
+            ))}
+          </div>
+          <p class="muted add-file-link">
+            <a href="#backup/import" data-role="tab-file-link">{t('add.fileLink')}</a>
+          </p>
+        </>
+      )}
 
-      {tab === 'manual' && (
+      {!fileOnly && tab === 'manual' && (
         <ManualForm
           t={t}
           form={form}
           error={formError}
+          reportFieldError={reportFieldError}
+          advancedOpen={advancedOpen}
+          setAdvancedOpen={setAdvancedOpen}
           setField={setField}
           setForm={setForm}
           onSave={saveManual}
@@ -476,13 +518,14 @@ export function AddSection({ initialTab, onDone }: { initialTab?: Tab; onDone?: 
         />
       )}
 
-      {tab === 'links' && (
+      {!fileOnly && tab === 'links' && (
         <div class="add-panel">
           <label>
             <span>{t('add.links.label')}</span>
             <textarea
               class="field"
               rows={6}
+              placeholder="otpauth://totp/…"
               data-role="links-text"
               value={linksText}
               onInput={(e) => setLinksText(e.currentTarget.value)}
@@ -494,21 +537,20 @@ export function AddSection({ initialTab, onDone }: { initialTab?: Tab; onDone?: 
         </div>
       )}
 
-      {tab === 'file' && (
+      {fileOnly && (
         <div class="add-panel">
-          <label>
-            {!toolbarPopup && <span>{t('add.file.label')}</span>}
-            {toolbarPopup ? <button type="button" data-role="file-window" onClick={() => {
-              void openTaskWindow('add', { tab: 'file' }).catch(() => setSaveError(true));
-            }}>{t('add.file.label')}</button> : <input
-              type="file"
-              multiple
-              accept=".json,.txt,.2fas,.xml,.mafile,.maFile,application/json,text/plain,text/xml"
-              data-role="file-input"
-              disabled={ask !== null || busy}
-              onChange={(e) => void onFiles(e.currentTarget)}
-            />}
-          </label>
+          {!toolbarPopup && <span>{t('add.file.label')}</span>}
+          {toolbarPopup ? <button type="button" data-role="file-window" onClick={() => {
+            void openTaskWindow('backup/import').catch(() => setSaveError(true));
+          }}>{t('add.file.label')}</button> : <FileDrop
+            multiple
+            dropFilter={false}
+            accept=".json,.txt,.2fas,.xml,.mafile,.maFile,application/json,text/plain,text/xml"
+            data-role="file-input"
+            aria-label={t('add.file.label')}
+            disabled={ask !== null || busy}
+            onFiles={onFiles}
+          />}
           {ask && (
             <form class="add-password" onSubmit={submitPassword}>
               <p>{t('add.password.needed')}</p>
@@ -538,7 +580,7 @@ export function AddSection({ initialTab, onDone }: { initialTab?: Tab; onDone?: 
         </div>
       )}
 
-      {tab === 'qr' && (
+      {!fileOnly && tab === 'qr' && (
         <QrPanel
           t={t}
           busy={busy}
@@ -549,7 +591,7 @@ export function AddSection({ initialTab, onDone }: { initialTab?: Tab; onDone?: 
         />
       )}
 
-      {locked && <UnlockForm onUnlocked={() => { const l = locked; setLocked(null); l.retry(); }} />}
+      {locked && <UnlockForm onUnlocked={resume} />}
       {saveError && (
         <p class="error" role="alert">
           {t('add.error.save')}
@@ -562,28 +604,51 @@ export function AddSection({ initialTab, onDone }: { initialTab?: Tab; onDone?: 
 type ManualProps = {
   t: T;
   form: Form;
-  error: string | null;
+  error: FormError | null;
+  reportFieldError: (field: TextKey) => void;
+  advancedOpen: boolean;
+  setAdvancedOpen: (open: boolean) => void;
   setField: (key: TextKey, value: string) => void;
   setForm: (update: (f: Form) => Form) => void;
   onSave: () => void;
   busy: boolean;
 };
 
-function ManualForm({ t, form, error, setField, setForm, onSave, busy }: ManualProps) {
+function ManualForm({
+  t, form, error, reportFieldError, advancedOpen, setAdvancedOpen, setField, setForm, onSave, busy,
+}: ManualProps) {
+  const id = useId();
+  const hintId = `${id}-secret-hint`;
+  const errorId = `${id}-error`;
   const fixed = form.type === 'steam' || form.type === 'battle';
-  const text = (key: TextKey, label: string, role: string, inputType = 'text') => (
-    <label>
-      <span>{label}</span>
-      <input
-        type={inputType}
-        class="field"
-        data-role={role}
-        autocomplete="off"
-        value={form[key]}
-        onInput={(e) => setField(key, e.currentTarget.value)}
-      />
-    </label>
-  );
+  const text = (key: TextKey, inputType = 'text') => {
+    const invalid = error?.field === key;
+    const descriptions = [key === 'secret' && hintId, invalid && errorId].filter(Boolean).join(' ');
+    return (
+      <div>
+        <label>
+          <span>{t(`add.${key}`)}</span>
+          <input
+            type={inputType}
+            class="field"
+            data-role={key}
+            autocomplete="off"
+            step={inputType === 'number' ? 'any' : undefined}
+            value={form[key]}
+            aria-invalid={invalid || undefined}
+            aria-describedby={descriptions || undefined}
+            onInvalid={(e) => {
+              e.preventDefault();
+              reportFieldError(key);
+            }}
+            onInput={(e) => setField(key, e.currentTarget.value)}
+          />
+        </label>
+        {key === 'secret' && <small class="muted" id={hintId}>{t('add.secretHint')}</small>}
+        {invalid && <p class="error" role="alert" data-role="form-error" id={errorId}>{t(error.message)}</p>}
+      </div>
+    );
+  };
   return (
     <form
       class="add-panel"
@@ -592,61 +657,60 @@ function ManualForm({ t, form, error, setField, setForm, onSave, busy }: ManualP
         onSave();
       }}
     >
-      {text('issuer', t('add.issuer'), 'issuer')}
-      {text('label', t('add.label'), 'label')}
-      {text('secret', t('add.secret'), 'secret')}
-      <div class="form-row">
-        <label>
-          <span>{t('add.type')}</span>
-          <select
-            class="field"
-            data-role="type"
-            value={form.type}
-            onChange={(e) => {
-              const type = e.currentTarget.value as AccountType;
-              setForm((f) => ({ ...f, type }));
-            }}
-          >
-            {TYPES.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {!fixed && (
+      {text('issuer')}
+      {text('label')}
+      {text('secret')}
+      <details data-role="add-advanced" open={advancedOpen}
+        onToggle={(e) => setAdvancedOpen(e.currentTarget.open)}>
+        <summary>{t('add.advanced')}</summary>
+        <div class="form-row">
           <label>
-            <span>{t('add.algorithm')}</span>
+            <span>{t('add.type')}</span>
             <select
               class="field"
-              data-role="algorithm"
-              value={form.algorithm}
+              data-role="type"
+              value={form.type}
               onChange={(e) => {
-                const algorithm = e.currentTarget.value as Algorithm;
-                setForm((f) => ({ ...f, algorithm }));
+                const type = e.currentTarget.value as AccountType;
+                setForm((f) => ({ ...f, type }));
               }}
             >
-              {ALGORITHMS.map((a) => (
-                <option key={a} value={a}>
-                  {a}
+              {TYPES.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
                 </option>
               ))}
             </select>
           </label>
-        )}
-      </div>
-      {!fixed && (
-        <div class="form-row">
-          {text('digits', t('add.digits'), 'digits', 'number')}
-          {form.type === 'totp' && text('period', t('add.period'), 'period', 'number')}
+          {!fixed && (
+            <label>
+              <span>{t('add.algorithm')}</span>
+              <select
+                class="field"
+                data-role="algorithm"
+                value={form.algorithm}
+                onChange={(e) => {
+                  const algorithm = e.currentTarget.value as Algorithm;
+                  setForm((f) => ({ ...f, algorithm }));
+                }}
+              >
+                {ALGORITHMS.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
-      )}
-      {form.type === 'hotp' && text('counter', t('add.counter'), 'counter', 'number')}
-      {error && (
-        <p class="error" role="alert" data-role="form-error">
-          {t(error)}
-        </p>
-      )}
+        {!fixed && (
+          <div class="form-row">
+            {text('digits', 'number')}
+            {form.type === 'totp' && text('period', 'number')}
+          </div>
+        )}
+        {form.type === 'hotp' && text('counter', 'number')}
+      </details>
       <button type="submit" class="primary" data-role="submit-manual" disabled={busy}>
         {t('add.save')}
       </button>

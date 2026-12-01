@@ -5,7 +5,7 @@
   "cmdExecuteAction": { "message": "पॉपअप खोलें" },
   "cmdQuickFill": { "message": "इस पेज पर 2FA कोड भरें" },
   "cmdScanQr": { "message": "स्क्रीन पर QR कोड स्कैन करें" },
-  "cmdAutofill": { "message": "सबसे मेल खाते खाते का कोड भरें" },
+  "cmdAutofill": { "message": "सबसे ज़्यादा मेल खाते खाते का कोड भरें" },
   "cmdHideCodes": { "message": "कोड छिपाएँ या दिखाएँ" },
   "cmdOpenWindow": { "message": "अलग विंडो में खोलें" },
   "menuOpenWindow": { "message": "अलग विंडो में खोलें" },

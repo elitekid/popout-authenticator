@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.6
+
+- The manage page now has five sections instead of eight: Add, Accounts (List · Trash), Backup & restore (Create backup · Import & compare · Snapshots · Advanced), Security (Vault lock · Code access & passkeys · Permissions) and Settings (Display · Copy & fill · Sync · About). Old links to the trash, lock, permissions and reset pages open their new place.
+- Importing a backup file has moved from Add to Backup & restore › Import & compare; Add keeps a link to it. The algorithm, digits and period of a manually added account are folded under "Advanced", and a field with a mistake is marked.
+- The account ⋯ menu is shorter: Fill code on this page, Copy next code, Copy account name and Edit, then "More" (Show QR code, Share codes, Change group, Account history) and Move to trash. "Delete" is now called "Move to trash", which is what it always did.
+- In the trash, each account has only Restore; deleting for good asks first and is in the row's ⋯ menu. Emptying the trash is at the bottom and shows how many accounts will be deleted.
+- Selecting accounts in the popup shows the actions in a bar at the bottom.
+- The QR code screen warns that the code shows the secret key. Sharing keeps optional items, such as the link password, under "Advanced options".
+- The manage page no longer shows an error before the first account is added, and the reset steps (save a raw copy, check the file, reset) are shown from the start.
+- Restoring a whole snapshot shows its date and account count before you confirm.
+- Unlocking in the manage page also accepts a recovery code or a passkey. While a new recovery code is shown, leaving the page asks first.
+- Clearer names across the app, for example "Fill code", "Verify before filling", "Warn about look-alike addresses" and "Link password".
+- Counter-based (HOTP) accounts show an "HOTP" mark and a "Next code" button; in the last seconds of a code, the next code is shown on the code line.
+- Dates in snapshots, the clock check and shared links follow the app language. Orange and red countdown colors have more contrast, and Korean text no longer breaks in the middle of words.
+- All 43 languages are updated for the new names.
+
 ## 1.0.5
 
 - New: open password-protected Aegis and 2FAS backups with their password. A wrong password and a damaged file are reported separately.

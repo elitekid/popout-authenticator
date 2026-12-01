@@ -3,13 +3,13 @@
   "appShortName": { "message": "Popout Authenticator" },
   "appDesc": { "message": "Open-Source-2FA-Authenticator. Einmalcodes in Popup, Fenster oder Seitenleiste, mit Passwortsperre und Backup-Import." },
   "cmdExecuteAction": { "message": "Popup öffnen" },
-  "cmdQuickFill": { "message": "2FA-Code auf dieser Seite einfügen" },
+  "cmdQuickFill": { "message": "2FA-Code auf dieser Seite eintragen" },
   "cmdScanQr": { "message": "QR-Code auf dem Bildschirm scannen" },
-  "cmdAutofill": { "message": "Code des am besten passenden Kontos einfügen" },
+  "cmdAutofill": { "message": "Code des am besten passenden Kontos eintragen" },
   "cmdHideCodes": { "message": "Codes aus- oder einblenden" },
   "cmdOpenWindow": { "message": "In eigenem Fenster öffnen" },
   "menuOpenWindow": { "message": "In eigenem Fenster öffnen" },
-  "menuQuickFill": { "message": "2FA-Code einfügen" },
+  "menuQuickFill": { "message": "2FA-Code eintragen" },
   "menuQuickCopy": { "message": "2FA-Code für diese Website kopieren" },
   "fillCopied": { "message": "Code kopiert. Fügen Sie ihn ein." },
   "fillManual": {
@@ -41,5 +41,5 @@
     "message": "Der Code konnte nicht kopiert werden."
   },
   "fillPickAccount": { "message": "Konto auswählen" },
-  "fieldFillButton": { "message": "Code einfügen" }
+  "fieldFillButton": { "message": "Code eintragen" }
 }
