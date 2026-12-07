@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "O parolă pentru seif îi împiedică pe alții să-ți vadă codurile cât timp seiful este blocat.",
   'popup.lockNudge.open': "Blocarea seifului",
   'popup.lockNudge.later': 'Mai târziu',
+  'popup.choice.text': "Alegeți contul pentru completarea codului",
+  'popup.choice.more': "Afișează alte conturi ({n})",
   'popup.backup.text': "Un fișier de rezervă îți permite să restabilești conturile pe alt dispozitiv.",
   'popup.backup.now': "Creează copia de rezervă",
   'popup.backup.later': 'Mai târziu',

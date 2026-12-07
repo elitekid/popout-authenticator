@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Met een kluiswachtwoord kunnen anderen je codes niet zien terwijl de kluis vergrendeld is.",
   'popup.lockNudge.open': "Kluisvergrendeling",
   'popup.lockNudge.later': 'Later',
+  'popup.choice.text': "Kies het account om in te vullen",
+  'popup.choice.more': "Andere accounts tonen ({n})",
   'popup.backup.text': "Met een back-upbestand kun je je accounts op een ander apparaat terugzetten.",
   'popup.backup.now': "Back-up maken",
   'popup.backup.later': 'Later',

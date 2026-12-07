@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "والٹ مقفل ہونے کے دوران والٹ پاس ورڈ دوسروں کو آپ کے کوڈ دیکھنے سے روکتا ہے۔",
   'popup.lockNudge.open': "والٹ لاک",
   'popup.lockNudge.later': 'بعد میں',
+  'popup.choice.text': "کوڈ پُر کرنے کے لیے اکاؤنٹ منتخب کریں",
+  'popup.choice.more': "دوسرے اکاؤنٹس دکھائیں ({n})",
   'popup.backup.text': "بیک اپ فائل سے آپ دوسرے آلے پر اپنے اکاؤنٹس بحال کر سکتے ہیں۔",
   'popup.backup.now': "بیک اپ بنائیں",
   'popup.backup.later': 'بعد میں',

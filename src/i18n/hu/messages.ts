@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "A széf jelszava megakadályozza, hogy mások lássák a kódjait, amíg a széf zárolva van.",
   'popup.lockNudge.open': "Széfzárolás",
   'popup.lockNudge.later': 'Később',
+  'popup.choice.text': "Válassza ki a kitöltendő fiókot",
+  'popup.choice.more': "További fiókok megjelenítése ({n})",
   'popup.backup.text': "Egy mentésfájllal egy másik eszközön is visszaállíthatja a fiókjait.",
   'popup.backup.now': "Mentés készítése",
   'popup.backup.later': 'Később',

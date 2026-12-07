@@ -466,6 +466,29 @@ export async function runKnownFieldScenario(session, screenshotDir) {
     await github.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await new Promise(resolve => setTimeout(resolve, 500));
     if (await github.$eval('#otp', el => el.value) !== '') problems.push('GitHub 계정 둘 중 하나를 임의로 넣음');
+    // 고르라고 연 팝업에는 두 GitHub 계정 모두에 넣기 단추가 붙는다(지금 탭 주소만 GitHub 로 바꿔 연다).
+    // Firefox BiDi 는 확장 페이지에 미리 스크립트를 심지 못해 지금 탭을 바꿀 수 없다. 크롬에서만 확인한다.
+    if (session.browserName !== 'firefox') {
+    const chooser = await browser.newPage();
+    pages.push(chooser);
+    await chooser.evaluateOnNewDocument(() => {
+      const query = chrome.tabs.query.bind(chrome.tabs);
+      chrome.tabs.query = async (info) => (info?.active ? [{ id: -1, url: 'https://github.com/fake-otp' }] : query(info));
+    });
+    await sizePage(chooser, { width: 400, height: 600 });
+    // 사이트 단추가 남기는 '고르기' 표시(헤드리스는 툴바 팝업을 못 열어 직접 남긴다).
+    await manage.evaluate(ids => chrome.storage.session.set({ fillChoice: { tabId: -1, at: Date.now(), ids } }), [a.id, b.id]);
+    await chooser.goto(origin + '/popup.html', { waitUntil: session.navigationWait ?? 'load' });
+    await chooser.waitForSelector(`[data-account-id="${b.id}"]`);
+    const fillRows = await chooser.$$eval('[data-account-id]:has([data-role="fill"])', els => els.map(el => el.dataset.accountId));
+    if (fillRows.length !== 2 || !fillRows.includes(a.id) || !fillRows.includes(b.id)) problems.push(`팝업 넣기 단추가 GitHub 두 계정에 모두 붙지 않음: ${fillRows.length}개`);
+    const shownRows = await chooser.$$eval('[data-account-id]', els => els.map(el => el.dataset.accountId));
+    if (!(await chooser.$('[data-role="fill-choice"]')) || shownRows.includes(manual.id)) problems.push('고르기 팝업에 안내가 없거나 다른 계정이 먼저 보임');
+    if (screenshotDir) await chooser.screenshot({ path: screenshotDir + '/known-field-two-accounts.png' });
+    await chooser.click('[data-role="fill-choice-more"]');
+    await chooser.waitForSelector(`[data-account-id="${manual.id}"]`, { timeout: 3000 }).catch(() => problems.push('다른 계정 보기를 눌러도 나머지 계정이 안 보임'));
+    if (await chooser.$('[data-role="fill-choice"]')) problems.push('다른 계정을 펼친 뒤에도 고르기 안내가 남음');
+    }
 
     // 자동을 꺼도 직접 지정한 사이트는 보존된다.
     await focusPage(manage);

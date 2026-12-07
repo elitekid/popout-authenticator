@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "En adgangskode til boksen forhindrer andre i at se dine koder, mens boksen er låst.",
   'popup.lockNudge.open': "Lås på boksen",
   'popup.lockNudge.later': 'Senere',
+  'popup.choice.text': "Vælg den konto, der skal udfyldes",
+  'popup.choice.more': "Vis andre konti ({n})",
   'popup.backup.text': "Med en sikkerhedskopifil kan du gendanne dine konti på en anden enhed.",
   'popup.backup.now': "Opret sikkerhedskopi",
   'popup.backup.later': 'Senere',

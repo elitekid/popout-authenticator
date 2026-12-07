@@ -92,6 +92,8 @@ export const popup = {
   'popup.lockNudge.text': '금고에 비밀번호를 설정하면 금고가 잠겨 있는 동안 다른 사람이 인증 코드를 볼 수 없습니다.',
   'popup.lockNudge.open': '금고 잠금',
   'popup.lockNudge.later': '나중에',
+  'popup.choice.text': "넣을 계정을 골라 주세요",
+  'popup.choice.more': "다른 계정 보기 ({n})",
   'popup.backup.text': '백업 파일이 있으면 다른 기기에서도 계정을 복원할 수 있습니다.',
   'popup.backup.now': '백업 만들기',
   'popup.backup.later': '나중에',

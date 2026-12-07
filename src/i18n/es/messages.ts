@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Una contraseña de la bóveda impide que otras personas vean sus códigos mientras la bóveda está bloqueada.",
   'popup.lockNudge.open': "Bloqueo de la bóveda",
   'popup.lockNudge.later': 'Más tarde',
+  'popup.choice.text': "Elige la cuenta para introducir el código",
+  'popup.choice.more': "Mostrar otras cuentas ({n})",
   'popup.backup.text': "Un archivo de copia de seguridad le permite restaurar sus cuentas en otro dispositivo.",
   'popup.backup.now': "Crear copia",
   'popup.backup.later': 'Más tarde',

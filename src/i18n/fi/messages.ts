@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Holvin salasana estää muita näkemästä koodejasi, kun holvi on lukittu.",
   'popup.lockNudge.open': "Holvin lukitus",
   'popup.lockNudge.later': 'Myöhemmin',
+  'popup.choice.text': "Valitse tili, jonka koodi täytetään",
+  'popup.choice.more': "Näytä muut tilit ({n})",
   'popup.backup.text': "Varmuuskopiotiedoston avulla voit palauttaa tilisi toiseen laitteeseen.",
   'popup.backup.now': "Luo varmuuskopio",
   'popup.backup.later': 'Myöhemmin',

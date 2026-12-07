@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Пароль сховища не дає іншим бачити ваші коди, поки сховище заблоковано.",
   'popup.lockNudge.open': "Блокування сховища",
   'popup.lockNudge.later': 'Пізніше',
+  'popup.choice.text': "Виберіть обліковий запис для введення коду",
+  'popup.choice.more': "Показати інші облікові записи ({n})",
   'popup.backup.text': "Файл резервної копії дає змогу відновити облікові записи на іншому пристрої.",
   'popup.backup.now': "Створити копію",
   'popup.backup.later': 'Пізніше',

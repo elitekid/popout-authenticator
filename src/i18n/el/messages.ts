@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Ένας κωδικός πρόσβασης κρύπτης εμποδίζει άλλους να βλέπουν τους κωδικούς σας όσο η κρύπτη είναι κλειδωμένη.",
   'popup.lockNudge.open': "Κλείδωμα κρύπτης",
   'popup.lockNudge.later': 'Αργότερα',
+  'popup.choice.text': "Επιλέξτε λογαριασμό για συμπλήρωση κωδικού",
+  'popup.choice.more': "Εμφάνιση άλλων λογαριασμών ({n})",
   'popup.backup.text': "Με ένα αρχείο αντιγράφου ασφαλείας μπορείτε να επαναφέρετε τους λογαριασμούς σας σε άλλη συσκευή.",
   'popup.backup.now': "Δημιουργία αντιγράφου",
   'popup.backup.later': 'Αργότερα',

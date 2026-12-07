@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Una contrasenya de la caixa forta impedeix que altres persones vegin els vostres codis mentre està bloquejada.",
   'popup.lockNudge.open': "Bloqueig de la caixa forta",
   'popup.lockNudge.later': 'Més tard',
+  'popup.choice.text': "Trieu el compte per emplenar el codi",
+  'popup.choice.more': "Mostra altres comptes ({n})",
   'popup.backup.text': "Un fitxer de còpia de seguretat us permet restaurar els comptes en un altre dispositiu.",
   'popup.backup.now': "Crea una còpia",
   'popup.backup.later': 'Més tard',

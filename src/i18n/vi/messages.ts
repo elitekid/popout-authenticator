@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Mật khẩu kho giúp người khác không xem được mã của bạn khi kho đang khóa.",
   'popup.lockNudge.open': "Khóa kho",
   'popup.lockNudge.later': 'Để sau',
+  'popup.choice.text': "Chọn tài khoản để điền mã",
+  'popup.choice.more': "Hiện tài khoản khác ({n})",
   'popup.backup.text': "Tệp sao lưu giúp bạn khôi phục tài khoản trên thiết bị khác.",
   'popup.backup.now': "Tạo bản sao lưu",
   'popup.backup.later': 'Để sau',

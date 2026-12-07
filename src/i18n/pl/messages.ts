@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Hasło skarbca chroni Twoje kody przed wzrokiem innych, gdy skarbiec jest zablokowany.",
   'popup.lockNudge.open': "Blokada skarbca",
   'popup.lockNudge.later': 'Później',
+  'popup.choice.text': "Wybierz konto, którego kod wpisać",
+  'popup.choice.more': "Pokaż inne konta ({n})",
   'popup.backup.text': "Plik kopii zapasowej pozwala przywrócić konta na innym urządzeniu.",
   'popup.backup.now': "Utwórz kopię",
   'popup.backup.later': 'Później',

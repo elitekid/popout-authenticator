@@ -139,8 +139,18 @@ export function fillCandidate(accounts: Suggestable[], ctx: SuggestContext): str
   return used.length > 0 ? used[0]!.id : null;
 }
 
-// 이미 사이트를 확인한 후보(칸 옆 단추) 안에서 이 사이트에 가장 많이 넣은 계정.
-export function mostUsedOnSite(accounts: Suggestable[], ctx: SuggestContext): string | null {
+// 팝업 목록에서 넣기 단추를 붙일 계정 전부. 같은 사이트 계정이 여럿이면 모두 돌려 사용자가 고르게 한다.
+// fieldHosts: 칸 옆 단추·자동 인식으로 이 계정에 묶인 호스트(계정 id별). 지정 사이트처럼 취급한다.
+export function fillCandidateIds(
+  accounts: Suggestable[],
+  ctx: SuggestContext,
+  fieldHosts: Record<string, string[]> = {},
+): string[] {
   const p = parts(accounts, ctx.url);
-  return p ? (byCount(p.live, ctx.usage, p.host, 's')[0]?.id ?? null) : null;
+  if (!p) return [];
+  const bound = p.live.map((a) => {
+    const extra = fieldHosts[a.id];
+    return extra?.length ? { ...a, matchHosts: [...a.matchHosts, ...extra] } : a;
+  });
+  return boundHere(bound, p.host).map((a) => a.id);
 }

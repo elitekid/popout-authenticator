@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "वॉल्ट पासवर्ड से, वॉल्ट लॉक रहने के दौरान दूसरे लोग आपके कोड नहीं देख सकते।",
   'popup.lockNudge.open': "वॉल्ट लॉक",
   'popup.lockNudge.later': 'बाद में',
+  'popup.choice.text': "कोड भरने के लिए खाता चुनें",
+  'popup.choice.more': "अन्य खाते दिखाएँ ({n})",
   'popup.backup.text': "बैकअप फ़ाइल से आप दूसरे डिवाइस पर अपने खाते पुनर्स्थापित कर सकते हैं।",
   'popup.backup.now': "बैकअप बनाएँ",
   'popup.backup.later': 'बाद में',

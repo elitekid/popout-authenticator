@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Una password della cassaforte impedisce agli altri di vedere i tuoi codici mentre la cassaforte è bloccata.",
   'popup.lockNudge.open': "Blocco della cassaforte",
   'popup.lockNudge.later': 'Più tardi',
+  'popup.choice.text': "Scegli l'account di cui inserire il codice",
+  'popup.choice.more': "Mostra altri account ({n})",
   'popup.backup.text': "Un file di backup ti permette di ripristinare gli account su un altro dispositivo.",
   'popup.backup.now': "Crea backup",
   'popup.backup.later': 'Più tardi',

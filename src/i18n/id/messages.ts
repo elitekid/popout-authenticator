@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Kata sandi brankas mencegah orang lain melihat kode Anda saat brankas terkunci.",
   'popup.lockNudge.open': "Kunci brankas",
   'popup.lockNudge.later': 'Nanti',
+  'popup.choice.text': "Pilih akun untuk mengisi kode",
+  'popup.choice.more': "Tampilkan akun lain ({n})",
   'popup.backup.text': "Dengan file cadangan, Anda dapat memulihkan akun di perangkat lain.",
   'popup.backup.now': "Buat cadangan",
   'popup.backup.later': 'Nanti',

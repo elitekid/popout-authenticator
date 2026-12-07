@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Hoidla salasõna takistab teistel teie koode nägemast, kui hoidla on lukus.",
   'popup.lockNudge.open': "Hoidla lukk",
   'popup.lockNudge.later': 'Hiljem',
+  'popup.choice.text': "Valige konto, mille koodiga täita",
+  'popup.choice.more': "Kuva teised kontod ({n})",
   'popup.backup.text': "Varukoopiafaili abil saate oma kontod teises seadmes taastada.",
   'popup.backup.now': "Loo varukoopia",
   'popup.backup.later': 'Hiljem',

@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "设置保险库密码后，保险库锁定期间其他人无法查看您的验证码。",
   'popup.lockNudge.open': "保险库锁定",
   'popup.lockNudge.later': '稍后',
+  'popup.choice.text': "请选择要填入的账户",
+  'popup.choice.more': "显示其他账户 ({n})",
   'popup.backup.text': "有了备份文件，就能在其他设备上还原账户。",
   'popup.backup.now': "创建备份",
   'popup.backup.later': '稍后',

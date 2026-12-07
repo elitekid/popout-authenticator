@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Pinipigilan ng password ng vault ang iba na makita ang iyong mga code habang naka-lock ang vault.",
   'popup.lockNudge.open': "Lock ng vault",
   'popup.lockNudge.later': 'Mamaya',
+  'popup.choice.text': "Piliin ang account na ipupuno",
+  'popup.choice.more': "Ipakita ang ibang account ({n})",
   'popup.backup.text': "Sa pamamagitan ng backup file, maire-restore mo ang iyong mga account sa ibang device.",
   'popup.backup.now': "Gumawa ng backup",
   'popup.backup.later': 'Mamaya',

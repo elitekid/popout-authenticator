@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Kasa parolası, kasa kilitliyken başkalarının kodlarınızı görmesini engeller.",
   'popup.lockNudge.open': "Kasa kilidi",
   'popup.lockNudge.later': 'Sonra',
+  'popup.choice.text': "Kodu doldurulacak hesabı seçin",
+  'popup.choice.more': "Diğer hesapları göster ({n})",
   'popup.backup.text': "Bir yedek dosyasıyla hesaplarınızı başka bir cihazda geri yükleyebilirsiniz.",
   'popup.backup.now': "Yedek oluştur",
   'popup.backup.later': 'Sonra',

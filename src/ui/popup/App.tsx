@@ -4,10 +4,11 @@ import { WrongSecretError } from '../../core/crypto/errors';
 import { supportsPasskeys } from '../../core/browser';
 import { generateCode } from '../../core/otp';
 import { buildOtpauth } from '../../core/uri';
-import { fillCandidate, hostOf, matchesSite, suggestAccountIds } from '../../core/suggest';
+import { fillCandidateIds, hostOf, matchesSite, suggestAccountIds } from '../../core/suggest';
 import { DEFAULT_SETTINGS, accountIcon, accountImage, type Account, type Settings } from '../../core/types';
 import { AccountIconSvg } from '../shared/AccountIcon';
 import { readSiteUsage, recordSiteUse } from '../../store/site-usage';
+import { readAutoFieldButtons, readFieldButtons } from '../../store/field-buttons';
 import { checkSite, trustSite } from '../../store/site-warn';
 import type { Lookalike } from '../../core/site-check';
 import { RestoreDuplicateError, moveToTrash, restoreFromTrash } from '../../store/trash';
@@ -241,6 +242,23 @@ async function activeTabUrl(): Promise<string | undefined> {
   }
 }
 
+// 칸 옆 단추·자동 인식으로 계정에 묶인 호스트(계정 id별). 팝업 넣기 단추 후보를 정할 때 지정 사이트처럼 본다.
+// 자동 인식 호스트는 https 의 같은 호스트에서만 본다(하위 도메인으로 넓히지 않는다).
+async function fieldHosts(url: string | undefined): Promise<Record<string, string[]>> {
+  try {
+    const [manual, auto] = await Promise.all([readFieldButtons(), readAutoFieldButtons()]);
+    const host = url?.startsWith('https:') ? hostOf(url) : undefined;
+    if (!auto.enabled || !host) return manual;
+    const out = { ...manual };
+    for (const [id, hosts] of Object.entries(auto.accounts)) {
+      if (hosts.includes(host)) out[id] = [...(out[id] ?? []), host];
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
 // 처음 추천 기준 주소: 창은 연 순간의 탭, 사이드 패널은 지금 탭, 팝업은 지금 탭.
 async function initialTabUrl(name: OpenName): Promise<string | undefined> {
   if (name !== 'window') return activeTabUrl();
@@ -249,6 +267,24 @@ async function initialTabUrl(name: OpenName): Promise<string | undefined> {
     return typeof got.openerUrl === 'string' ? got.openerUrl : undefined;
   } catch {
     return undefined;
+  }
+}
+
+// 사이트 칸 옆 단추가 계정을 고르라고 연 팝업이면 그 단추가 확인한 후보 계정 id 를 돌려준다.
+// 내 탭 요청만 가져가며 지운다(다음에 직접 연 팝업은 평소대로). 다른 창 요청은 남기고, 지난 것만 치운다.
+async function takeFillChoice(): Promise<string[] | null> {
+  try {
+    const got = await chrome.storage.session.get('fillChoice');
+    const choice = got.fillChoice as { tabId?: unknown; at?: unknown; ids?: unknown } | undefined;
+    if (!choice) return null;
+    const fresh = typeof choice.at === 'number' && Date.now() - choice.at < 60_000;
+    const [tab] = fresh ? await chrome.tabs.query({ active: true, currentWindow: true }) : [];
+    const mine = fresh && tab !== undefined && choice.tabId === tab.id;
+    if (mine || !fresh) await chrome.storage.session.remove('fillChoice');
+    if (!mine || !Array.isArray(choice.ids)) return null;
+    return choice.ids.filter((id): id is string => typeof id === 'string');
+  } catch {
+    return null;
   }
 }
 
@@ -382,7 +418,11 @@ export function App() {
   const [lockEnabled, setLockEnabled] = useState(false);
   const [suggested, setSuggested] = useState<string[]>([]);
   // 복사 이력 추천과 분리한다. 바로 넣기는 지금 사이트에서 하나로 정해진 계정만.
-  const [inlineFillId, setInlineFillId] = useState<string | null>(null);
+  // 이 사이트에 넣기 단추를 붙일 계정들(같은 사이트 계정이 여럿이면 모두).
+  const [inlineFillIds, setInlineFillIds] = useState<string[]>([]);
+  // 사이트 단추가 고르라고 연 팝업: 맞는 계정만 먼저 보이고, 펼치거나 닫으면 평소 목록.
+  // 사이트 칸 옆 단추가 고르라고 연 팝업이면 그 단추의 후보 계정 id(잠금 해제 뒤에도 같은 팝업이 쓴다).
+  const [fillChoice, setFillChoice] = useState<string[] | null>(null);
   // 열린 작은 메뉴: 'add' · 'row:<계정 id>'
   const [menu, setMenu] = useState<string | null>(null);
   const [backupInfo, setBackupInfo] = useState<BackupInfo | null>(null);
@@ -568,6 +608,11 @@ export function App() {
       }
       setLockEnabled(file !== null && file.lock !== 'none');
       setHasPrf(supportsPasskeys() && file !== null && file.wrappedKeys.some((k) => k.kind === 'prf'));
+      // 고르기 요청은 잠금 확인 전에 바로 가져온다. 읽으면 지워지므로 그 사이 새 불러오기가 시작됐어도 살린다.
+      if (openName === 'popup') {
+        const ids = await takeFillChoice();
+        if (ids) setFillChoice(ids);
+      }
       if (await isLocked()) {
         if (stale()) return;
         setAccounts([]);
@@ -580,15 +625,13 @@ export function App() {
       const url = followRef.current ? await followedTabUrl() : await initialTabUrl(openName);
       if (stale()) return;
       const siteUsage = loadedSettings.suggestionsEnabled ? await readSiteUsage() : {};
+      const inlineOn = loadedSettings.suggestionsEnabled && (openName === 'popup' || followRef.current);
+      const hosts = inlineOn ? await fieldHosts(url) : {};
       if (stale()) return;
       setSuggested(
         loadedSettings.suggestionsEnabled ? suggestAccountIds(active, { url, usage: siteUsage }) : [],
       );
-      setInlineFillId(
-        loadedSettings.suggestionsEnabled && (openName === 'popup' || followRef.current)
-          ? fillCandidate(active, { url, usage: siteUsage })
-          : null,
-      );
+      setInlineFillIds(inlineOn ? fillCandidateIds(active, { url, usage: siteUsage }, hosts) : []);
       setAccounts(loaded);
       setPhase('list');
     } catch (error) {
@@ -786,7 +829,7 @@ export function App() {
   useEffect(() => {
     followRef.current = follow;
     if (!follow) {
-      if (openName !== 'popup') setInlineFillId(null);
+      if (openName !== 'popup') setInlineFillIds([]);
       return;
     }
     let alive = true;
@@ -795,12 +838,13 @@ export function App() {
     const refresh = async () => {
       const mine = ++seq;
       // 새 탭을 읽는 동안 이전 사이트의 넣기 단추·확인 안내는 남겨 두지 않는다.
-      setInlineFillId(null);
+      setInlineFillIds([]);
       setMismatch(null);
-      const [url, siteUsage] = await Promise.all([followedTabUrl(), readSiteUsage()]);
+      const url = await followedTabUrl();
+      const [siteUsage, hosts] = await Promise.all([readSiteUsage(), fieldHosts(url)]);
       if (!alive || mine !== seq) return;
       const next = suggestAccountIds(activeRef.current, { url, usage: siteUsage });
-      setInlineFillId(fillCandidate(activeRef.current, { url, usage: siteUsage }));
+      setInlineFillIds(fillCandidateIds(activeRef.current, { url, usage: siteUsage }, hosts));
       // 결과가 같으면 다시 그리지 않는다.
       setSuggested((prev) => (prev.join('|') === next.join('|') ? prev : next));
     };
@@ -997,12 +1041,26 @@ export function App() {
     [allSections],
   );
   // 그룹이 하나라도 있고 검색 중이 아니면 그룹별 묶음으로 보여 준다. 목록만 보기는 전체를 그대로.
-  const grouped = !listOnly && query.trim() === '' && groupNames.length > 0;
+  // 고르기 화면: 검색하지 않는 동안 이 사이트에 맞는 계정만(둘 이상일 때) 보여 준다.
+  // 고르기 화면에는 사이트 단추가 확인한 후보만 보인다(추천 설정·팝업 추천 기준과 무관).
+  const choiceRows = useMemo(
+    () => (fillChoice ? shownActive.filter((a) => fillChoice.includes(a.id)) : []),
+    [fillChoice, shownActive],
+  );
+  const choosing = choiceRows.length > 0 && !listOnly && query.trim() === '';
+  // 검색을 시작하면 고르기를 끝낸다(검색어를 지워도 고르기로 돌아가지 않는다).
+  useEffect(() => {
+    if (query.trim() !== '') setFillChoice(null);
+  }, [query]);
+  const grouped = !choosing && !listOnly && query.trim() === '' && groupNames.length > 0;
   const sections = grouped ? shownSections : null;
   // 금고에 저장한 순서를 유지한다(이름순 보기는 제외). 묶음 보기에서는 접힌 묶음의 줄을 뺀다.
   const visible = useMemo(
-    () => (sections ? visibleRows(sections) : listOnly ? shownActive : filterAccounts(shownActive, query, null, scope)),
-    [sections, listOnly, shownActive, query, scope],
+    () =>
+      choosing
+        ? choiceRows
+        : sections ? visibleRows(sections) : listOnly ? shownActive : filterAccounts(shownActive, query, null, scope),
+    [choosing, choiceRows, sections, listOnly, shownActive, query, scope],
   );
   visibleRef.current = visible;
   groupedRef.current = grouped;
@@ -2177,8 +2235,9 @@ export function App() {
         correction={correction}
         selected={index === selectedIndex}
         suggest={
-          settings.suggestionsEnabled &&
-          (openName === 'popup' || follow) && inlineFillId === account.id
+          (choosing && choiceRows.includes(account)) ||
+          (settings.suggestionsEnabled &&
+            (openName === 'popup' || follow) && inlineFillIds.includes(account.id))
         }
         copied={copiedId === account.id}
         menuOpen={menu === `row:${account.id}`}
@@ -2643,7 +2702,7 @@ export function App() {
           <span>{t('popup.policy.needPassword')}</span>
         </div>
       )}
-      {!overlayOpen && !listOnly && showBackup && (
+      {!overlayOpen && !listOnly && !choosing && showBackup && (
         <div class="note line" data-role="backup-reminder">
           <Icon name="backup" />
           <span title={t('popup.backup.text')}>{t('popup.backup.text')}</span>
@@ -2661,7 +2720,21 @@ export function App() {
           </button>
         </div>
       )}
-      {!overlayOpen && !listOnly && showLockNudge && lockNudge && (
+      {!overlayOpen && choosing && (
+        <div class="note line choice" data-role="fill-choice" role="status">
+          <span>{t('popup.choice.text')}</span>
+          <button
+            type="button"
+            class="x"
+            aria-label={t('common.close')}
+            title={t('common.close')}
+            onClick={() => setFillChoice(null)}
+          >
+            <Icon name="x" />
+          </button>
+        </div>
+      )}
+      {!overlayOpen && !listOnly && !choosing && showLockNudge && lockNudge && (
         <div class="note" data-role="lock-nudge">
           <span>{t('popup.lockNudge.text')}</span>
           <button
@@ -2924,12 +2997,22 @@ export function App() {
             });
           })() : (
             <>
-              {!listOnly && !searching && (
+              {!listOnly && !searching && !choosing && (
                 <div class="sec" role="presentation">{t('popup.sec.all')}</div>
               )}
               <div class="card" role="presentation">
                 {visible.map((account, index) => renderRow(account, index))}
               </div>
+              {choosing && shownActive.length > visible.length && (
+                <button
+                  type="button"
+                  class="link more-accounts"
+                  data-role="fill-choice-more"
+                  onClick={() => setFillChoice(null)}
+                >
+                  {t('popup.choice.more', { n: shownActive.length - visible.length })}
+                </button>
+              )}
             </>
           )}
         </div>

@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Un mot de passe du coffre empêche les autres de voir vos codes tant que le coffre est verrouillé.",
   'popup.lockNudge.open': "Verrouillage du coffre",
   'popup.lockNudge.later': 'Plus tard',
+  'popup.choice.text': "Choisissez le compte à saisir",
+  'popup.choice.more': "Afficher les autres comptes ({n})",
   'popup.backup.text': "Un fichier de sauvegarde vous permet de restaurer vos comptes sur un autre appareil.",
   'popup.backup.now': "Créer une sauvegarde",
   'popup.backup.later': 'Plus tard',

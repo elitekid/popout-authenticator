@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Ett valvlösenord hindrar andra från att se dina koder medan valvet är låst.",
   'popup.lockNudge.open': "Valvlås",
   'popup.lockNudge.later': 'Senare',
+  'popup.choice.text': "Välj kontot som ska fyllas i",
+  'popup.choice.more': "Visa andra konton ({n})",
   'popup.backup.text': "Med en säkerhetskopia kan du återställa dina konton på en annan enhet.",
   'popup.backup.now': "Skapa säkerhetskopia",
   'popup.backup.later': 'Senare',

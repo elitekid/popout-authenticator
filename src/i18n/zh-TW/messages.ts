@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "設定保管庫密碼後，保管庫鎖定時其他人就無法查看你的驗證碼。",
   'popup.lockNudge.open': "保管庫鎖定",
   'popup.lockNudge.later': '稍後',
+  'popup.choice.text': "請選擇要填入的帳戶",
+  'popup.choice.more': "顯示其他帳戶 ({n})",
   'popup.backup.text': "有了備份檔案，就能在其他裝置上還原帳戶。",
   'popup.backup.now': "建立備份",
   'popup.backup.later': '稍後',

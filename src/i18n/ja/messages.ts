@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "保管庫にパスワードを設定すると、保管庫がロックされている間はほかの人にコードを見られません。",
   'popup.lockNudge.open': "保管庫のロック",
   'popup.lockNudge.later': 'あとで',
+  'popup.choice.text': "入力するアカウントを選んでください",
+  'popup.choice.more': "ほかのアカウントを表示 ({n})",
   'popup.backup.text': "バックアップファイルがあれば、ほかの端末でもアカウントを復元できます。",
   'popup.backup.now': "バックアップを作成",
   'popup.backup.later': 'あとで',

@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Kata laluan peti besi menghalang orang lain daripada melihat kod anda semasa peti besi dikunci.",
   'popup.lockNudge.open': "Kunci peti besi",
   'popup.lockNudge.later': 'Nanti',
+  'popup.choice.text': "Pilih akaun untuk mengisi kod",
+  'popup.choice.more': "Tunjukkan akaun lain ({n})",
   'popup.backup.text': "Fail sandaran membolehkan anda memulihkan akaun pada peranti lain.",
   'popup.backup.now': "Buat sandaran",
   'popup.backup.later': 'Nanti',

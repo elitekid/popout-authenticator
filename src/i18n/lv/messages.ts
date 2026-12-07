@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Glabātuves parole neļauj citiem skatīt jūsu kodus, kamēr glabātuve ir bloķēta.",
   'popup.lockNudge.open': "Glabātuves bloķēšana",
   'popup.lockNudge.later': 'Vēlāk',
+  'popup.choice.text': "Izvēlieties kontu koda aizpildīšanai",
+  'popup.choice.more': "Rādīt citus kontus ({n})",
   'popup.backup.text': "Ar rezerves kopijas failu varat atjaunot kontus citā ierīcē.",
   'popup.backup.now': "Izveidot rezerves kopiju",
   'popup.backup.later': 'Vēlāk',

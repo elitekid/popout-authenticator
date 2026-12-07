@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "گذرواژه گاوصندوق تا وقتی گاوصندوق قفل است، مانع دیدن کدهای شما به دست دیگران می‌شود.",
   'popup.lockNudge.open': "قفل گاوصندوق",
   'popup.lockNudge.later': 'بعداً',
+  'popup.choice.text': "حسابی را برای پر کردن کد انتخاب کنید",
+  'popup.choice.more': "نمایش حساب‌های دیگر ({n})",
   'popup.backup.text': "با فایل پشتیبان می‌توانید حساب‌هایتان را در دستگاه دیگری بازیابی کنید.",
   'popup.backup.now': "ساخت پشتیبان",
   'popup.backup.later': 'بعداً',

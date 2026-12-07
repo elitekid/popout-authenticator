@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Лозинка трезора спречава друге да виде ваше кодове док је трезор закључан.",
   'popup.lockNudge.open': "Закључавање трезора",
   'popup.lockNudge.later': 'Касније',
+  'popup.choice.text': "Изаберите налог за попуњавање кода",
+  'popup.choice.more': "Прикажи друге налоге ({n})",
   'popup.backup.text': "Датотека резервне копије омогућава враћање налога на другом уређају.",
   'popup.backup.now': "Направи копију",
   'popup.backup.later': 'Касније',

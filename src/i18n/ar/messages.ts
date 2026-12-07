@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "تمنع كلمة مرور الخزنة الآخرين من رؤية رموزك أثناء قفل الخزنة.",
   'popup.lockNudge.open': "قفل الخزنة",
   'popup.lockNudge.later': 'لاحقًا',
+  'popup.choice.text': "اختر الحساب لإدخال الرمز",
+  'popup.choice.more': "إظهار الحسابات الأخرى ({n})",
   'popup.backup.text': "يتيح لك ملف النسخة الاحتياطية استعادة حساباتك على جهاز آخر.",
   'popup.backup.now': "إنشاء نسخة احتياطية",
   'popup.backup.later': 'لاحقًا',

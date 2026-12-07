@@ -3,6 +3,7 @@ import { KNOWN_FIELD_ORIGINS, knownSiteHosts } from '../../src/core/known-sites'
 import {
   baseDomain,
   fillCandidate,
+  fillCandidateIds,
   hostOf,
   suggestAccountIds,
   type SiteUsage,
@@ -135,5 +136,23 @@ describe('가장 구체적인 사이트 우선', () => {
     const accounts = [acc('free', 'Acme'), acc('bound', 'Acme', ['login.acme.com'])];
     expect(suggestAccountIds(accounts, { url: 'https://login.acme.com/' })).toEqual(['bound', 'free']);
     expect(suggestAccountIds(accounts, { url: 'https://www.acme.com/' })).toEqual(['free']);
+  });
+});
+
+describe('fillCandidateIds', () => {
+  const url = 'https://github.com/sessions/two-factor';
+
+  it('같은 사이트 계정이 여럿이면 넣은 횟수와 상관없이 모두 돌려준다', () => {
+    const list = [acc('a', 'GitHub', ['github.com']), acc('b', 'GitHub', ['github.com'])];
+    const usage: SiteUsage = { 'github.com': { a: { s: 12, c: 0 } } };
+    expect(fillCandidateIds(list, { url, usage })).toEqual(['a', 'b']);
+  });
+
+  it('칸 옆 단추·자동 인식 호스트도 지정 사이트처럼 본다', () => {
+    // a 만 사이트를 기억했고 b 는 자동 인식으로만 묶였다.
+    const list = [acc('a', 'GitHub', ['github.com']), acc('b', 'GitHub'), acc('c', 'Other')];
+    expect(fillCandidateIds(list, { url })).toEqual(['a']);
+    expect(fillCandidateIds(list, { url }, { b: ['github.com'] })).toEqual(['a', 'b']);
+    expect(fillCandidateIds(list, { url: 'https://evil-github.test/' }, { b: ['github.com'] })).toEqual([]);
   });
 });

@@ -57,7 +57,7 @@ try {
     if (problems.length) { failed = true; console.error(`FAIL ${name}`, problems); }
     else console.log(`ok ${name}`);
   }
-  console.log('NOT RUN: CDP-only virtual passkey/approval hooks, service-worker-only fill hooks, Chromium fake-camera stream.');
+  console.log('NOT RUN: CDP-only virtual passkey/approval hooks, service-worker-only fill hooks, Chromium fake-camera stream, fill-choice popup (needs a faked active tab).');
   console.log('Field-button scenarios exercise real content-script fill and auto-submit; no native permission or biometric prompt was accepted.');
   console.log('File fixtures use DOM File input because Firefox BiDi cannot set files in extension pages; file decoding and downloads remain real.');
 } catch (error) {

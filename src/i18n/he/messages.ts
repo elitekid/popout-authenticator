@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "סיסמה לכספת מונעת מאחרים לראות את הקודים שלך כשהכספת נעולה.",
   'popup.lockNudge.open': "נעילת כספת",
   'popup.lockNudge.later': 'אחר כך',
+  'popup.choice.text': "בחרו חשבון למילוי הקוד",
+  'popup.choice.more': "הצגת חשבונות אחרים ({n})",
   'popup.backup.text': "קובץ גיבוי מאפשר לשחזר את החשבונות במכשיר אחר.",
   'popup.backup.now': "יצירת גיבוי",
   'popup.backup.later': 'אחר כך',

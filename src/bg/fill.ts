@@ -1,6 +1,6 @@
 // 탭의 입력칸에 코드를 넣는다(우클릭 메뉴·단축키·팝업 '넣기').
 import { generateCode, secondsRemaining } from '../core/otp';
-import { fillCandidate, hostOf, matchesSite, mostUsedOnSite } from '../core/suggest';
+import { fillCandidate, hostOf, matchesSite } from '../core/suggest';
 import type { Account } from '../core/types';
 import { encryptVault } from '../core/crypto/vault';
 import { quickFillInPage, type QuickFillOutcome } from '../inject/fill-page';
@@ -29,7 +29,7 @@ export type FillRequest = {
   documentId?: string;
   // 주어지면 계정 후보를 이 id 들로 먼저 거른다.
   allowedIds?: string[];
-  // 자동 인식에서 계정이 여럿이면 사용 이력으로 추측하지 않고 사용자에게 선택을 맡긴다.
+  // 칸 옆 단추에 맞는 계정이 여럿이면 사용 이력으로 추측하지 않고 팝업을 열어 사용자에게 고르게 한다.
   requireChoice?: boolean;
   // 복사 후 자동 넣기는 사이트 제출까지 이어가지 않는다.
   submit?: boolean;
@@ -146,16 +146,26 @@ async function handOver(req: FillRequest, requester?: chrome.runtime.MessageSend
   // 확장 UI에서 시작한 작업은 이미 열린 그 화면이 잠금·계정 목록을 보여 준다.
   if (requester) return;
   let temporaryPopup = false;
+  // 고르라고 연 팝업이면 팝업이 안내를 띄우고 이 단추가 확인한 후보만 먼저 보이게 남긴다(팝업이 읽고 지운다).
+  const choice = req.requireChoice ? { tabId: req.tabId, at: Date.now(), ids: req.allowedIds ?? [] } : null;
   try {
     const tab = await chrome.tabs.get(req.tabId);
     if (!(await chrome.action.getPopup({}))) {
       temporaryPopup = true;
       await chrome.action.setPopup({ popup: 'popup.html' });
     }
+    if (choice) await chrome.storage.session.set({ fillChoice: choice });
     await chrome.action.openPopup({ windowId: tab.windowId });
     return;
   } catch {
     // 기본 팝업을 열 수 없으면 원래 페이지에 안내한다. 다른 창은 열지 않는다.
+    // 남긴 표시가 그새 다른 요청 것으로 바뀌었으면 건드리지 않는다.
+    if (choice) {
+      const left = (await chrome.storage.session.get('fillChoice').catch(() => ({}))) as { fillChoice?: { at?: unknown; tabId?: unknown } };
+      if (left.fillChoice?.at === choice.at && left.fillChoice?.tabId === choice.tabId) {
+        await chrome.storage.session.remove('fillChoice').catch(() => undefined);
+      }
+    }
   } finally {
     if (temporaryPopup) await applyOpenMode().catch(() => undefined);
   }
@@ -200,8 +210,7 @@ export async function runFill(req: FillRequest, requester?: chrome.runtime.Messa
     account = live.find((a) => a.id === req.accountId);
   } else if (!req.requireChoice) {
     const ctx = { url: req.pageUrl, usage: await readSiteUsage() };
-    // 칸 옆 단추 후보는 사이트를 이미 확인했으니 그 안에서 넣은 기록으로도 고른다.
-    const id = fillCandidate(live, ctx) ?? (req.allowedIds !== undefined ? mostUsedOnSite(live, ctx) : null);
+    const id = fillCandidate(live, ctx);
     account = live.find((a) => a.id === id);
   }
   if (!account) {

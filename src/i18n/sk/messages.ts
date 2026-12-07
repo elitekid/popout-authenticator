@@ -110,6 +110,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Heslo trezora zabráni ostatným vidieť vaše kódy, keď je trezor zamknutý.",
   'popup.lockNudge.open': "Zámok trezora",
   'popup.lockNudge.later': 'Neskôr',
+  'popup.choice.text': "Vyberte účet, ktorého kód chcete vyplniť",
+  'popup.choice.more': "Zobraziť ďalšie účty ({n})",
   'popup.backup.text': "Pomocou záložného súboru môžete obnoviť účty v inom zariadení.",
   'popup.backup.now': "Vytvoriť zálohu",
   'popup.backup.later': 'Neskôr',

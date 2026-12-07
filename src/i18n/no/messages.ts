@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Et passord på hvelvet hindrer andre i å se kodene dine mens hvelvet er låst.",
   'popup.lockNudge.open': "Lås på hvelvet",
   'popup.lockNudge.later': 'Senere',
+  'popup.choice.text': "Velg kontoen som skal fylles ut",
+  'popup.choice.more': "Vis andre kontoer ({n})",
   'popup.backup.text': "Med en sikkerhetskopifil kan du gjenopprette kontoene dine på en annen enhet.",
   'popup.backup.now': "Opprett sikkerhetskopi",
   'popup.backup.later': 'Senere',

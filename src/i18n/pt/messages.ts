@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Uma senha do cofre impede que outras pessoas vejam seus códigos enquanto o cofre estiver bloqueado.",
   'popup.lockNudge.open': "Bloqueio do cofre",
   'popup.lockNudge.later': 'Depois',
+  'popup.choice.text': "Escolha a conta para preencher o código",
+  'popup.choice.more': "Mostrar outras contas ({n})",
   'popup.backup.text': "Um arquivo de backup permite restaurar suas contas em outro dispositivo.",
   'popup.backup.now': "Criar backup",
   'popup.backup.later': 'Depois',

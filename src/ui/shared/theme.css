@@ -853,6 +853,19 @@ body:has(.popup) {
   line-clamp: 2;
 }
 
+/* 사이트 단추가 계정을 고르라고 연 팝업: 강조색 띠, 아래 '다른 계정 보기' 링크 */
+.popup .note.choice {
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  font-weight: 600;
+}
+
+.popup button.link.more-accounts {
+  align-self: flex-start;
+  margin: 6px 8px 0;
+  font-size: 13px;
+}
+
 .popup .card > .note {
   margin: 0;
   border-radius: 0;

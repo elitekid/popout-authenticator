@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.7
+
+- When several accounts are set up for the same site (for example two GitHub accounts), the button next to the code field no longer picks the one you filled most often. It opens the toolbar popup with "Choose which account to fill in" and shows only those accounts; "Show other accounts", ✕ or a search brings back the full list.
+- In the popup, every account that matches the site now shows "Fill code", not only one of them.
+- Known services recognized automatically (GitHub, Google and others) are matched in the popup only on the same https address.
+- Translations for the new text in all 43 languages.
+
 ## 1.0.6
 
 - The manage page now has five sections instead of eight: Add, Accounts (List · Trash), Backup & restore (Create backup · Import & compare · Snapshots · Advanced), Security (Vault lock · Code access & passkeys · Permissions) and Settings (Display · Copy & fill · Sync · About). Old links to the trash, lock, permissions and reset pages open their new place.

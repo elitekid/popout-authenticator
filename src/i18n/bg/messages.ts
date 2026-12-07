@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Паролата за хранилището пречи на други хора да виждат кодовете Ви, докато хранилището е заключено.",
   'popup.lockNudge.open': "Заключване на хранилището",
   'popup.lockNudge.later': 'По-късно',
+  'popup.choice.text': "Изберете профил за попълване на кода",
+  'popup.choice.more': "Показване на другите профили ({n})",
   'popup.backup.text': "С файл с резервно копие можете да възстановите профилите си на друго устройство.",
   'popup.backup.now': "Създаване на копие",
   'popup.backup.later': 'По-късно',

@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Saugyklos slaptažodis neleidžia kitiems matyti jūsų kodų, kol saugykla užrakinta.",
   'popup.lockNudge.open': "Saugyklos užraktas",
   'popup.lockNudge.later': 'Vėliau',
+  'popup.choice.text': "Pasirinkite paskyrą kodui įrašyti",
+  'popup.choice.more': "Rodyti kitas paskyras ({n})",
   'popup.backup.text': "Atsarginės kopijos failas leidžia atkurti paskyras kitame įrenginyje.",
   'popup.backup.now': "Kurti atsarginę kopiją",
   'popup.backup.later': 'Vėliau',

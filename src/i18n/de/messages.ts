@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Ein Tresorpasswort verhindert, dass andere Ihre Codes sehen, während der Tresor gesperrt ist.",
   'popup.lockNudge.open': "Tresorsperre",
   'popup.lockNudge.later': 'Später',
+  'popup.choice.text': "Konto zum Eintragen auswählen",
+  'popup.choice.more': "Weitere Konten anzeigen ({n})",
   'popup.backup.text': "Mit einer Sicherungsdatei können Sie Ihre Konten auf einem anderen Gerät wiederherstellen.",
   'popup.backup.now': "Sicherung erstellen",
   'popup.backup.later': 'Später',

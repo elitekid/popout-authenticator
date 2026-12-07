@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "ভল্ট লক থাকা অবস্থায় ভল্ট পাসওয়ার্ড অন্যদের আপনার কোড দেখতে দেয় না।",
   'popup.lockNudge.open': "ভল্ট লক",
   'popup.lockNudge.later': 'পরে',
+  'popup.choice.text': "কোন অ্যাকাউন্টের কোড পূরণ করবেন বেছে নিন",
+  'popup.choice.more': "অন্য অ্যাকাউন্ট দেখুন ({n})",
   'popup.backup.text': "ব্যাকআপ ফাইল থাকলে অন্য ডিভাইসে আপনার অ্যাকাউন্ট ফিরিয়ে আনতে পারবেন।",
   'popup.backup.now': "ব্যাকআপ তৈরি করুন",
   'popup.backup.later': 'পরে',

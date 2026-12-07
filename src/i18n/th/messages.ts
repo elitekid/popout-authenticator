@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "รหัสผ่านคลังข้อมูลช่วยไม่ให้ผู้อื่นดูรหัสของคุณได้ขณะที่คลังข้อมูลล็อกอยู่",
   'popup.lockNudge.open': "ล็อกคลังข้อมูล",
   'popup.lockNudge.later': 'ภายหลัง',
+  'popup.choice.text': "เลือกบัญชีที่จะกรอกรหัส",
+  'popup.choice.more': "แสดงบัญชีอื่น ({n})",
   'popup.backup.text': "ไฟล์สำรองข้อมูลช่วยให้คุณกู้คืนบัญชีบนอุปกรณ์อื่นได้",
   'popup.backup.now': "สร้างข้อมูลสำรอง",
   'popup.backup.later': 'ภายหลัง',

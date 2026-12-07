@@ -92,6 +92,8 @@ export const popup = {
   'popup.lockNudge.text': "A vault password keeps others from viewing your codes while the vault is locked.",
   'popup.lockNudge.open': "Vault lock",
   'popup.lockNudge.later': 'Later',
+  'popup.choice.text': "Choose which account to fill in",
+  'popup.choice.more': "Show other accounts ({n})",
   'popup.backup.text': 'A backup file lets you restore your accounts on another device.',
   'popup.backup.now': 'Create backup',
   'popup.backup.later': 'Later',

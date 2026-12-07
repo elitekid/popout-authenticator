@@ -76,6 +76,8 @@ export const messages: Record<string, string> = {
   'popup.lockNudge.text': "Пароль хранилища не позволит другим видеть ваши коды, пока хранилище заблокировано.",
   'popup.lockNudge.open': "Блокировка хранилища",
   'popup.lockNudge.later': 'Позже',
+  'popup.choice.text': "Выберите аккаунт для ввода кода",
+  'popup.choice.more': "Показать другие аккаунты ({n})",
   'popup.backup.text': "С файлом резервной копии можно восстановить аккаунты на другом устройстве.",
   'popup.backup.now': "Создать копию",
   'popup.backup.later': 'Позже',
