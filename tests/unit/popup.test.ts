@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   backupSignature,
@@ -302,6 +303,18 @@ describe('whatsNewFor', () => {
         'popup.whatsNew.v105.languages',
       ]);
     }
+  });
+
+  // 1.0.6·1.0.7 은 출시 때 이 목록을 빠뜨려 설정 › 정보의 업데이트 내역이 1.0.5 에서 멈췄다.
+  // CHANGELOG 에 1.0.2 이후 버전을 적으면 여기에도 항목이 있어야 한다.
+  it('CHANGELOG 의 1.0.2 이후 모든 버전이 업데이트 내역에 있음', () => {
+    const changelog = readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8');
+    const versions = [...changelog.matchAll(/^## (\d+)\.(\d+)\.(\d+)\s*$/gm)]
+      .filter((m) => Number(m[1]) > 1 || Number(m[2]) > 0 || Number(m[3]) >= 2)
+      .map((m) => `${m[1]}.${m[2]}.${m[3]}`);
+    expect(versions).toContain('1.0.7');
+    const listed = Object.keys(whatsNewFor('chrome'));
+    expect(versions.filter((v) => !listed.includes(v))).toEqual([]);
   });
 });
 

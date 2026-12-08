@@ -300,6 +300,9 @@ export function whatsNewFor(target: BrowserTarget = BROWSER_TARGET): Record<stri
     '1.0.3': ['popup.whatsNew.v103.about', 'popup.whatsNew.v103.icons', 'popup.whatsNew.v103.name'],
     ...(copy.length ? { '1.0.4': ['popup.whatsNew.v104.shortcuts'] } : {}),
     '1.0.5': ['popup.whatsNew.v105.import', 'popup.whatsNew.v105.siteWarn', 'popup.whatsNew.v105.organize', 'popup.whatsNew.v105.languages'],
+    '1.0.6': ['popup.whatsNew.v106.layout', 'popup.whatsNew.v106.select', 'popup.whatsNew.v106.hotp'],
+    '1.0.7': ['popup.whatsNew.v107.choose', 'popup.whatsNew.v107.fillAll'],
+    '1.0.8': ['popup.whatsNew.v108.history'],
   };
 }
 export const WHATS_NEW: Record<string, string[]> = whatsNewFor();

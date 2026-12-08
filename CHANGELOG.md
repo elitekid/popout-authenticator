@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.8
+
+- Settings › About › Update history now lists the changes in 1.0.6 and 1.0.7, which were missing; the same list is shown in the popup after an update.
+- Translations for the new text in all 43 languages.
+
 ## 1.0.7
 
 - When several accounts are set up for the same site (for example two GitHub accounts), the button next to the code field no longer picks the one you filled most often. It opens the toolbar popup with "Choose which account to fill in" and shows only those accounts; "Show other accounts", ✕ or a search brings back the full list.
