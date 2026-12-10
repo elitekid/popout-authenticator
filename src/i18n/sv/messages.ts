@@ -399,6 +399,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Om en webbplats har flera konton kan du med knappen bredvid kodfältet välja vilket som ska fyllas i.",
   'popup.whatsNew.v107.fillAll': "I popup-fönstret kan varje konto som matchar webbplatsen fylla i sin kod.",
   'popup.whatsNew.v108.history': "”Nyheter” i inställningarna visar nu även version 1.0.6 och 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Om du kopplar knappen bredvid kodfältet till ett enda konto fylls kontots kod i direkt. Konton som har identifierats automatiskt eller tagits bort öppnar inte längre kontoväljaren.",
   'accounts.icon': 'Ikon',
   'accounts.icon.auto': 'Initialer',
   'accounts.icon.image': 'Egen bild',

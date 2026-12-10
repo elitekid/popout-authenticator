@@ -397,6 +397,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Hat eine Website mehrere Konten, können Sie über die Schaltfläche neben dem Codefeld wählen, welches eingetragen wird.",
   'popup.whatsNew.v107.fillAll': "Im Pop-up kann jedes Konto, das zur Website passt, seinen Code eintragen.",
   'popup.whatsNew.v108.history': "„Neuigkeiten“ in den Einstellungen zeigt jetzt auch 1.0.6 und 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Wenn du die Schaltfläche neben dem Codefeld einem einzigen Konto zuweist, wird dessen Code direkt eingetragen. Automatisch erkannte oder gelöschte Konten lösen keine Kontoauswahl mehr aus.",
   'accounts.icon': 'Symbol',
   'accounts.icon.auto': 'Initialen',
   'accounts.icon.image': 'Eigenes Bild',

@@ -81,6 +81,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Dacă un site are mai multe conturi, butonul de lângă câmpul codului îți permite să alegi pe care să-l completezi.",
   'popup.whatsNew.v107.fillAll': "În fereastra pop-up, fiecare cont care se potrivește cu site-ul își poate completa codul.",
   'popup.whatsNew.v108.history': "„Istoricul actualizărilor” din setări arată acum și versiunile 1.0.6 și 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Dacă asociezi butonul de lângă câmpul pentru cod cu un singur cont, codul acelui cont este completat imediat. Conturile detectate automat sau șterse nu mai deschid fereastra de alegere a contului.",
   'popup.group.fold': 'Restrânge {name}',
   'popup.group.unfold': 'Extinde {name}',
   'popup.sec.results': 'Rezultate',

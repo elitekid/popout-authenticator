@@ -66,7 +66,8 @@ async function matchingIds(sender: chrome.runtime.MessageSender): Promise<string
     }
     if (matchesSite(allowed, frameHost) && matchesSite(allowed, topHost)) ids.add(id);
   }
-  if (auto.enabled && sender.url.startsWith('https:') && topUrl.startsWith('https:')) {
+  // 직접 단추를 건 계정이 있으면 그 계정만 쓴다. 자동 인식은 직접 건 계정이 없을 때만 후보가 된다.
+  if (ids.size === 0 && auto.enabled && sender.url.startsWith('https:') && topUrl.startsWith('https:')) {
     for (const [id, hosts] of Object.entries(auto.accounts)) {
       // 자동 인식은 카탈로그의 정확한 HTTPS 호스트만 받는다.
       if (hosts.includes(frameHost) && hosts.includes(topHost) &&

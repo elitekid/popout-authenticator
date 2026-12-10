@@ -12,7 +12,7 @@ Website: [elitekid.github.io/popout-authenticator](https://elitekid.github.io/po
 | Edge | [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/edipphpgdmfabonchodjfnejlbjoknhh?utm_source=github&utm_medium=readme&utm_campaign=pa-readme) |
 | Firefox | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/popout-authenticator/?utm_source=github&utm_medium=readme&utm_campaign=pa-readme) |
 | Whale | [Naver Whale Store](https://store.whale.naver.com/detail/bcfobdldplagmohdgaiocjddlokiolgc) |
-| Safari (macOS) | Mac App Store (in review) |
+| Safari (macOS) | [Mac App Store](https://apps.apple.com/app/id6823010294) |
 
 Moving from another authenticator: [from the Authenticator extension](https://elitekid.github.io/popout-authenticator/guides/from-authenticator-extension/?utm_source=github&utm_medium=readme&utm_campaign=pa-readme) · [from Authy and other apps](https://elitekid.github.io/popout-authenticator/guides/from-authy-and-other-apps/?utm_source=github&utm_medium=readme&utm_campaign=pa-readme)
 
@@ -23,6 +23,7 @@ Privacy policy: [PRIVACY.md](PRIVACY.md) · Changes: [CHANGELOG.md](CHANGELOG.md
 ## Features
 
 - Opens in the toolbar popup, a separate window, or the side panel; fills codes into sign-in pages with a click, right-click, or shortcut.
+- Offers a button next to the code field on allowed sites. In 1.0.9, the button prioritizes accounts you set up manually and fills directly when one eligible account remains after excluding accounts in the trash or already deleted.
 - Adds accounts by QR code from the current tab, another app's screen or window, the camera, or an image, and imports from many authenticator apps.
 - Searches by field (service, account, group, note) and with several words; sorts by name with the A–Z button.
 - Groups you can rename or ungroup at once, pinned accounts, 18 built-in line icons, and a compact view.
@@ -31,6 +32,8 @@ Privacy policy: [PRIVACY.md](PRIVACY.md) · Changes: [CHANGELOG.md](CHANGELOG.md
 - Optional clipboard clearing after 30 seconds, 1, 2, or 5 minutes (not in Safari).
 - Encrypted vault with password lock, recovery code, and passkey unlock (not in Firefox).
 - Encrypted backups, browser sync, recovery snapshots, and code share links that never contain the secret.
+
+The interface is available in 43 languages. Many translations build on the original Authenticator extension’s community translations.
 
 ## Supported builds
 

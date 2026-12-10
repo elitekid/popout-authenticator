@@ -397,6 +397,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Nếu một trang web có nhiều tài khoản, nút cạnh ô nhập mã cho phép bạn chọn tài khoản để điền.",
   'popup.whatsNew.v107.fillAll': "Trong cửa sổ bật lên, mọi tài khoản khớp với trang web đều có thể điền mã của mình.",
   'popup.whatsNew.v108.history': "“Có gì mới” trong Cài đặt giờ cũng hiển thị phiên bản 1.0.6 và 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Nếu bạn gán nút bên cạnh ô nhập mã cho một tài khoản duy nhất, mã của tài khoản đó sẽ được điền ngay. Các tài khoản được nhận diện tự động hoặc đã bị xóa sẽ không còn làm hiện cửa sổ chọn tài khoản.",
   'accounts.icon': 'Biểu tượng',
   'accounts.icon.auto': 'Chữ cái đầu',
   'accounts.icon.image': 'Ảnh của tôi',

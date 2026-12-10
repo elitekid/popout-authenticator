@@ -303,6 +303,7 @@ export function whatsNewFor(target: BrowserTarget = BROWSER_TARGET): Record<stri
     '1.0.6': ['popup.whatsNew.v106.layout', 'popup.whatsNew.v106.select', 'popup.whatsNew.v106.hotp'],
     '1.0.7': ['popup.whatsNew.v107.choose', 'popup.whatsNew.v107.fillAll'],
     '1.0.8': ['popup.whatsNew.v108.history'],
+    '1.0.9': ['popup.whatsNew.v109.directFill'],
   };
 }
 export const WHATS_NEW: Record<string, string[]> = whatsNewFor();

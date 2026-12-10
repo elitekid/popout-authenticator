@@ -397,6 +397,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Se un sito ha più account, il pulsante accanto al campo del codice ti permette di scegliere quale inserire.",
   'popup.whatsNew.v107.fillAll': "Nel popup, ogni account che corrisponde al sito può inserire il proprio codice.",
   'popup.whatsNew.v108.history': "«Novità» nelle impostazioni ora mostra anche le versioni 1.0.6 e 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Se assegni il pulsante accanto al campo del codice a un solo account, viene inserito direttamente il codice di quell’account. Gli account rilevati automaticamente o eliminati non fanno più comparire la finestra di selezione.",
   'accounts.icon': 'Icona',
   'accounts.icon.auto': 'Iniziali',
   'accounts.icon.image': 'La mia immagine',

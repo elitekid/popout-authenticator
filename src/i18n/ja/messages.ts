@@ -397,6 +397,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "同じサイトに複数のアカウントがある場合、コード欄の横のボタンから入力するアカウントを選べます。",
   'popup.whatsNew.v107.fillAll': "ポップアップでは、サイトに合うアカウントごとにコードを入力できます。",
   'popup.whatsNew.v108.history': "設定の「新機能」に 1.0.6 と 1.0.7 の内容も表示されるようになりました。",
+  'popup.whatsNew.v109.directFill': "コード欄の横のボタンを1つのアカウントに割り当てると、そのアカウントのコードがすぐに入力されます。自動認識されたアカウントや削除済みのアカウントが原因で、選択画面が開くことはなくなりました。",
   'accounts.icon': 'アイコン',
   'accounts.icon.auto': 'イニシャル',
   'accounts.icon.image': '自分の画像',

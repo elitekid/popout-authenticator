@@ -399,6 +399,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Jeśli strona ma kilka kont, przycisk obok pola kodu pozwala wybrać, które z nich wpisać.",
   'popup.whatsNew.v107.fillAll': "W wyskakującym okienku każde konto pasujące do strony może wpisać swój kod.",
   'popup.whatsNew.v108.history': "„Co nowego” w ustawieniach pokazuje teraz także wersje 1.0.6 i 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Jeśli przypiszesz przycisk obok pola kodu do jednego konta, kod tego konta zostanie wpisany od razu. Konta wykryte automatycznie lub usunięte nie powodują już wyświetlenia okna wyboru konta.",
   'accounts.icon': 'Ikona',
   'accounts.icon.auto': 'Inicjały',
   'accounts.icon.image': 'Mój obraz',

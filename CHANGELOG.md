@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.9
+
+- When the button next to the code field is assigned to a single account, it fills in that account’s code directly. Automatically recognized accounts and accounts that have been deleted or moved to the trash no longer cause the account picker to open in this case.
+- Translations for the new text in all 43 languages.
+
 ## 1.0.8
 
 - Settings › About › Update history now lists the changes in 1.0.6 and 1.0.7, which were missing; the same list is shown in the popup after an update.

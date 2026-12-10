@@ -208,7 +208,10 @@ export async function runFill(req: FillRequest, requester?: chrome.runtime.Messa
   let account: Account | undefined;
   if (req.accountId !== undefined) {
     account = live.find((a) => a.id === req.accountId);
-  } else if (!req.requireChoice) {
+  } else if (req.requireChoice) {
+    // 칸 옆 단추 후보에 휴지통·삭제된 계정이 섞여 있을 수 있다. 남은 계정이 하나면 고르게 하지 않는다.
+    if (live.length === 1) account = live[0];
+  } else {
     const ctx = { url: req.pageUrl, usage: await readSiteUsage() };
     const id = fillCandidate(live, ctx);
     account = live.find((a) => a.id === id);

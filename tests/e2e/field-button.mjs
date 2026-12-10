@@ -490,6 +490,23 @@ export async function runKnownFieldScenario(session, screenshotDir) {
     if (await chooser.$('[data-role="fill-choice"]')) problems.push('다른 계정을 펼친 뒤에도 고르기 안내가 남음');
     }
 
+    // 직접 단추를 건 계정이 하나면 같은 서비스 자동 후보가 있어도 바로 넣는다(1.0.9 고침).
+    const fillDirect = async (why) => {
+      await focusPage(github);
+      await github.evaluate(() => { document.getElementById('otp').value = ''; });
+      box = await button.boundingBox();
+      await github.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await github.waitForFunction(() => /^\d{6}$/.test(document.getElementById('otp').value), { timeout: 15000 })
+        .catch(() => problems.push(why));
+    };
+    await manage.evaluate(ids => chrome.storage.local.set({ fieldButtons: { [ids.a]: ['github.com'], [ids.manual]: ['127.0.0.1'] } }), { a: a.id, manual: manual.id });
+    await fillDirect('직접 지정한 계정이 하나인데 자동 후보 때문에 바로 넣지 않음');
+    // 휴지통 계정에 단추 설정이 남아 있어도 남은 계정이 하나면 바로 넣는다.
+    await manage.evaluate(async ({ v, ids }) => chrome.storage.local.set({ vault: v, fieldButtons: { [ids.a]: ['github.com'], [ids.b]: ['github.com'], [ids.manual]: ['127.0.0.1'] } }),
+      { v: await makeNoneVault([a, { ...b, deletedAt: Date.now() }, manual]), ids: { a: a.id, b: b.id, manual: manual.id } });
+    await fillDirect('휴지통 계정의 남은 단추 설정 때문에 바로 넣지 않음');
+    await manage.evaluate(id => chrome.storage.local.set({ fieldButtons: { [id]: ['127.0.0.1'] } }), manual.id);
+
     // 자동을 꺼도 직접 지정한 사이트는 보존된다.
     await focusPage(manage);
     await manage.click('[data-role="settings-field-buttons-toggle"]');

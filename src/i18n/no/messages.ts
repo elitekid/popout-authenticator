@@ -81,6 +81,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Hvis et nettsted har flere kontoer, kan du med knappen ved siden av kodefeltet velge hvilken som skal fylles ut.",
   'popup.whatsNew.v107.fillAll': "I popup-vinduet kan hver konto som passer til nettstedet, fylle ut koden sin.",
   'popup.whatsNew.v108.history': "«Oppdateringslogg» i innstillingene viser nå også 1.0.6 og 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Hvis du knytter knappen ved siden av kodefeltet til én bestemt konto, fylles koden for den kontoen inn med én gang. Automatisk gjenkjente eller slettede kontoer åpner ikke lenger vinduet for kontovalg.",
   'popup.group.fold': 'Skjul {name}',
   'popup.group.unfold': 'Vis {name}',
   'popup.sec.results': 'Resultater',

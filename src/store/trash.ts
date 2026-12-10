@@ -3,6 +3,7 @@ import { duplicateKey } from '../core/account';
 import { decryptVault, encryptVault } from '../core/crypto/vault';
 import type { Account } from '../core/types';
 import { NoVaultError } from './errors';
+import { releaseUnusedOrigins, removeFieldButton, syncFieldScripts } from './field-buttons';
 import { mergeTombstones, readTombstones, saveTombstones } from './tombstones';
 import { commitVaultFile, getVaultKey, loadAccounts, readVaultFile, updateAccounts, withVaultWriteLock } from './vault';
 
@@ -48,7 +49,21 @@ export async function emptyTrash(targets?: Array<Pick<Account, 'id' | 'deletedAt
     (a) => a.deletedAt !== undefined && (!wanted || wanted.get(a.id) === a.deletedAt),
     Date.now(),
   );
+  await forgetFieldButtons(result.removed);
   return result.accounts;
+}
+
+// 영구 삭제한 계정의 칸 옆 단추 설정도 지운다. 남으면 그 사이트 단추가 없는 계정을 후보로 센다.
+// 금고는 이미 저장했으니 여기서 실패해도 삭제를 되돌리지 않는다.
+async function forgetFieldButtons(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  try {
+    for (const id of ids) await removeFieldButton(id);
+    await syncFieldScripts();
+    await releaseUnusedOrigins();
+  } catch (error) {
+    console.warn('trash field buttons', error);
+  }
 }
 
 // 삭제 표시와 금고 저장을 같은 쓰기 잠금 안에서 처리한다. 금고가 되돌아오면 삭제 표시도 되돌려
@@ -56,14 +71,14 @@ export async function emptyTrash(targets?: Array<Pick<Account, 'id' | 'deletedAt
 function permanentlyRemove(
   isGone: (account: Account) => boolean,
   now: number,
-): Promise<{ accounts: Account[]; removed: number }> {
+): Promise<{ accounts: Account[]; removed: string[] }> {
   return withVaultWriteLock(async () => {
     const file = await readVaultFile();
     if (!file) throw new NoVaultError();
     const key = await getVaultKey(file);
     const accounts = await decryptVault(file, key);
     const gone = accounts.filter(isGone);
-    if (gone.length === 0) return { accounts, removed: 0 };
+    if (gone.length === 0) return { accounts, removed: [] };
     const kept = accounts.filter((a) => !isGone(a));
     const encrypted = await encryptVault(kept, key, file.lock, file.wrappedKeys);
     if (file.lockChangedAt !== undefined) encrypted.lockChangedAt = file.lockChangedAt;
@@ -77,7 +92,7 @@ function permanentlyRemove(
       await saveTombstones(previousTombs);
       throw error;
     }
-    return { accounts: kept, removed: gone.length };
+    return { accounts: kept, removed: gone.map((a) => a.id) };
   });
 }
 
@@ -87,7 +102,8 @@ function expired(a: Account, now: number): boolean {
 
 export async function purgeExpiredTrash(now: number = Date.now()): Promise<number> {
   const result = await permanentlyRemove((a) => expired(a, now), Math.max(now, Date.now()));
-  return result.removed;
+  await forgetFieldButtons(result.removed);
+  return result.removed.length;
 }
 
 export async function listTrash(): Promise<Account[]> {

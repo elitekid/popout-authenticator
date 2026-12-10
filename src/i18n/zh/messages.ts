@@ -397,6 +397,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "同一网站有多个账户时，可通过验证码栏旁的按钮选择要填入哪一个。",
   'popup.whatsNew.v107.fillAll': "在弹出窗口中，每个与网站匹配的账户都能填入自己的验证码。",
   'popup.whatsNew.v108.history': "设置中的“更新内容”现在也列出了 1.0.6 和 1.0.7。",
+  'popup.whatsNew.v109.directFill': "如果将验证码栏旁的按钮指定给一个账户，点击后会直接填入该账户的验证码。自动识别或已删除的账户不再导致弹出账户选择窗口。",
   'accounts.icon': '图标',
   'accounts.icon.auto': '首字母',
   'accounts.icon.image': '我的图片',

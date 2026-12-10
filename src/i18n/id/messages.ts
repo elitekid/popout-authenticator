@@ -399,6 +399,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Jika sebuah situs memiliki beberapa akun, tombol di samping kolom kode memungkinkan Anda memilih akun mana yang diisi.",
   'popup.whatsNew.v107.fillAll': "Di popup, setiap akun yang cocok dengan situs dapat mengisi kodenya.",
   'popup.whatsNew.v108.history': "“Yang baru” di Pengaturan kini juga menampilkan versi 1.0.6 dan 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Jika tombol di samping kolom kode ditetapkan untuk satu akun, kode akun tersebut langsung diisikan. Akun yang terdeteksi otomatis atau sudah dihapus tidak lagi memunculkan pemilih akun.",
   'accounts.icon': 'Ikon',
   'accounts.icon.auto': 'Inisial',
   'accounts.icon.image': 'Gambar saya',

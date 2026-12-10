@@ -81,6 +81,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Pokud má web více účtů, tlačítko vedle pole pro kód vám umožní vybrat, který se vyplní.",
   'popup.whatsNew.v107.fillAll': "V automaticky otevíraném okně může každý účet odpovídající webu vyplnit svůj kód.",
   'popup.whatsNew.v108.history': "„Historie aktualizací“ v nastavení nyní obsahuje i verze 1.0.6 a 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Když tlačítko vedle pole pro kód přiřadíte jedinému účtu, jeho kód se vyplní rovnou. Automaticky rozpoznané ani smazané účty už nevyvolají výběr účtu.",
   'popup.group.fold': 'Sbalit {name}',
   'popup.group.unfold': 'Rozbalit {name}',
   'popup.sec.results': 'Výsledky',

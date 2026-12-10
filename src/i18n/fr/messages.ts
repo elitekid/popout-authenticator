@@ -397,6 +397,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Si un site a plusieurs comptes, le bouton à côté du champ de code vous permet de choisir lequel saisir.",
   'popup.whatsNew.v107.fillAll': "Dans la fenêtre contextuelle, chaque compte correspondant au site peut saisir son code.",
   'popup.whatsNew.v108.history': "« Nouveautés » dans les paramètres affiche maintenant aussi les versions 1.0.6 et 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Si vous associez le bouton à côté du champ de code à un seul compte, le code de ce compte est saisi directement. Les comptes détectés automatiquement ou supprimés n’ouvrent plus la fenêtre de sélection.",
   'accounts.icon': 'Icône',
   'accounts.icon.auto': 'Initiales',
   'accounts.icon.image': 'Mon image',

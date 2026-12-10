@@ -399,6 +399,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Heeft een site meerdere accounts, dan kies je met de knop naast het codeveld welke wordt ingevuld.",
   'popup.whatsNew.v107.fillAll': "In de pop-up kan elk account dat bij de site past zijn code invullen.",
   'popup.whatsNew.v108.history': "‘Nieuw’ in de instellingen toont nu ook versie 1.0.6 en 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Als je de knop naast het codeveld aan één account toewijst, wordt de code van dat account meteen ingevuld. Automatisch herkende of verwijderde accounts zorgen er niet meer voor dat het keuzescherm verschijnt.",
   'accounts.icon': 'Pictogram',
   'accounts.icon.auto': 'Initialen',
   'accounts.icon.image': 'Eigen afbeelding',

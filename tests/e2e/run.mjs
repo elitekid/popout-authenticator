@@ -47,7 +47,7 @@ fs.cpSync(distDir, testDist, { recursive: true });
 {
   const manifestPath = path.join(testDist, 'manifest.json');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  manifest.host_permissions = ['*://127.0.0.1/*', ...SITE_WARN_HOSTS.map((host) => `https://${host}/*`), ...['github.com', 'gitlab.com', 'accounts.google.com', 'dash.cloudflare.com', 'www.dropbox.com', 'dropbox.com', 'account.jetbrains.com'].map(host => `https://${host}/*`)];
+  manifest.host_permissions = ['*://127.0.0.1/*', ...SITE_WARN_HOSTS.map((host) => `https://${host}/*`), ...['github.com', 'gitlab.com', 'accounts.google.com', 'dash.cloudflare.com', 'www.dropbox.com', 'dropbox.com', 'account.jetbrains.com'].map(host => `https://${host}/*`), 'https://*.github.com/*'];
   manifest.permissions = [...manifest.permissions, 'clipboardRead'];
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 }

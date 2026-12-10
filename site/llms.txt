@@ -2,7 +2,7 @@
 
 > A 2FA authenticator browser extension that makes TOTP/HOTP codes locally, keeps accounts in an encrypted vault on your device, and fills codes into the sign-in pages you allow. Open source (MIT).
 
-Popout Authenticator opens your codes in the toolbar popup, a separate window, or the side panel. It has no account limits, no sign-up, no analytics, no ads, and no developer server. Accounts are stored in a vault encrypted with AES-256-GCM; a password lock protects the vault key with Argon2id, and optional passkey unlock is available (not in Firefox). You can add accounts from QR codes, otpauth:// links, typed secrets, or imported backups, and back up or sync them with encrypted files and your browser's own sync. It builds on the MIT-licensed code of the original Authenticator extension. Current version: 1.0.8.
+Popout Authenticator opens your codes in the toolbar popup, a separate window, or the side panel. It has no account limits, no sign-up, no analytics, no ads, and no developer server. Accounts are stored in a vault encrypted with AES-256-GCM; a password lock protects the vault key with Argon2id, and optional passkey unlock is available (not in Firefox). You can add accounts from QR codes, otpauth:// links, typed secrets, or imported backups, and back up or sync them with encrypted files and your browser's own sync. It builds on the MIT-licensed code of the original Authenticator extension. Current version: 1.0.9.
 
 Supported browsers: Chrome, Edge, Firefox, Whale, and Safari (macOS only, no iOS version).
 
@@ -24,7 +24,7 @@ Supported browsers: Chrome, Edge, Firefox, Whale, and Safari (macOS only, no iOS
 
 - [Get started](https://elitekid.github.io/popout-authenticator/guides/getting-started/): Install and add your first account from a QR code, a link, or by typing the secret
 - [Popup, window, and side panel](https://elitekid.github.io/popout-authenticator/guides/open-and-organize/): Open codes in three views and keep a long list tidy with search, groups, and pins
-- [Fill codes into sign-in pages](https://elitekid.github.io/popout-authenticator/guides/fill-codes/): Fill a code with one click, the right-click menu, a shortcut, or a button next to the field
+- [Fill codes into sign-in pages](https://elitekid.github.io/popout-authenticator/guides/fill-codes/): Fill a code with one click, the right-click menu, a shortcut, or a button next to the field. The field button prioritizes accounts you set up manually and fills directly when one eligible account remains. Accounts in the trash or already deleted are excluded.
 - [Site match check](https://elitekid.github.io/popout-authenticator/guides/site-match-check/): How Popout compares the page with the site addresses saved for an account, and what it asks on any other address
 - [Is a browser extension safe for 2FA codes?](https://elitekid.github.io/popout-authenticator/guides/how-secrets-are-stored/): Where Popout keeps secret keys, how they are encrypted, what leaves the extension, which permissions it asks for, and what it cannot protect against
 - [Lock and protect your accounts](https://elitekid.github.io/popout-authenticator/guides/lock-and-protect/): Password lock, recovery code, passkey unlock, auto-lock, and hiding codes while sharing your screen
@@ -39,7 +39,7 @@ Supported browsers: Chrome, Edge, Firefox, Whale, and Safari (macOS only, no iOS
 - [From the original Authenticator extension](https://elitekid.github.io/popout-authenticator/guides/from-authenticator-extension/): Import its backup file directly
 - [From Authy Desktop and other apps](https://elitekid.github.io/popout-authenticator/guides/from-authy-and-other-apps/): Bring accounts from Authy Desktop, Google Authenticator, and other authenticator apps
 - [Google Authenticator to your PC browser](https://elitekid.github.io/popout-authenticator/guides/google-authenticator-to-pc-browser/): Export QR codes on your phone and read them into Chrome, Edge, Firefox, or Whale
-- [Browser 2FA extensions compared](https://elitekid.github.io/popout-authenticator/guides/compare-browser-authenticators/): Popout Authenticator, Authenticator, 2FAS, and 2FA Authenticator side by side, checked December 8, 2026
+- [Browser 2FA extensions compared](https://elitekid.github.io/popout-authenticator/guides/compare-browser-authenticators/): Popout Authenticator, Authenticator, 2FAS, and 2FA Authenticator side by side. Competing products were checked December 10, 2026.
 
 ## Korean (한국어)
 

@@ -59,6 +59,7 @@ export const popup = {
   'popup.whatsNew.v107.choose': "같은 사이트에 계정이 여럿이면, 코드 칸 옆 단추를 눌렀을 때 입력할 계정을 고를 수 있습니다.",
   'popup.whatsNew.v107.fillAll': "팝업에서 사이트에 맞는 계정마다 코드를 입력할 수 있습니다.",
   'popup.whatsNew.v108.history': "설정의 '업데이트 내역'에 1.0.6과 1.0.7 내용도 나옵니다.",
+  'popup.whatsNew.v109.directFill': "코드 칸 옆 단추를 계정 하나에 직접 지정하면 그 계정의 코드가 바로 입력됩니다. 자동으로 인식된 계정이나 삭제된 계정 때문에 계정 선택 창이 뜨는 문제를 고쳤습니다.",
   'popup.group.fold': '{name} 접기',
   'popup.group.unfold': '{name} 펼치기',
   'popup.sec.results': '검색 결과',

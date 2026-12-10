@@ -81,6 +81,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Jika sesuatu tapak mempunyai beberapa akaun, butang di sebelah medan kod membolehkan anda memilih akaun yang hendak diisi.",
   'popup.whatsNew.v107.fillAll': "Dalam pop timbul, setiap akaun yang sepadan dengan tapak boleh mengisi kodnya.",
   'popup.whatsNew.v108.history': "“Sejarah kemas kini” dalam Tetapan kini turut memaparkan versi 1.0.6 dan 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Jika butang di sebelah ruangan kod ditetapkan kepada satu akaun, kod akaun itu terus diisi. Akaun yang dikesan secara automatik atau telah dipadam tidak lagi menyebabkan tetingkap pemilihan akaun muncul.",
   'popup.group.fold': 'Kuncupkan {name}',
   'popup.group.unfold': 'Kembangkan {name}',
   'popup.sec.results': 'Hasil',

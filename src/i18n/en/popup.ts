@@ -59,6 +59,7 @@ export const popup = {
   'popup.whatsNew.v107.choose': "If a site has several accounts, the button next to the code field lets you choose which one to fill in.",
   'popup.whatsNew.v107.fillAll': "In the popup, every account that matches the site can fill in its code.",
   'popup.whatsNew.v108.history': "“Update history” in Settings now also lists 1.0.6 and 1.0.7.",
+  'popup.whatsNew.v109.directFill': "If you assign the button next to the code field to a single account, it fills in that account’s code directly. Automatically recognized or deleted accounts no longer bring up the account picker.",
   'popup.group.fold': 'Collapse {name}',
   'popup.group.unfold': 'Expand {name}',
   'popup.sec.results': 'Results',

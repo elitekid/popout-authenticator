@@ -81,6 +81,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Kui saidil on mitu kontot, saate koodivälja kõrval oleva nupuga valida, milline täidetakse.",
   'popup.whatsNew.v107.fillAll': "Hüpikaknas saab iga saidiga sobiv konto oma koodi täita.",
   'popup.whatsNew.v108.history': "Seadete „Värskenduste ajalugu“ näitab nüüd ka versioone 1.0.6 ja 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Kui määrad koodivälja kõrval oleva nupu ühele kindlale kontole, sisestatakse selle konto kood kohe. Automaatselt tuvastatud või kustutatud kontod ei ava enam konto valimise akent.",
   'popup.group.fold': 'Ahenda {name}',
   'popup.group.unfold': 'Laienda {name}',
   'popup.sec.results': 'Tulemused',

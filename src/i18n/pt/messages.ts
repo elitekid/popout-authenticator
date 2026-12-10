@@ -397,6 +397,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Se um site tiver várias contas, o botão ao lado do campo de código permite escolher qual preencher.",
   'popup.whatsNew.v107.fillAll': "No pop-up, cada conta que corresponde ao site pode preencher seu código.",
   'popup.whatsNew.v108.history': "“Novidades” nas configurações agora também mostra as versões 1.0.6 e 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Ao atribuir o botão ao lado do campo de código a uma única conta, o código dessa conta é preenchido na hora. Contas detectadas automaticamente ou excluídas não abrem mais a janela de seleção de conta.",
   'accounts.icon': 'Ícone',
   'accounts.icon.auto': 'Iniciais',
   'accounts.icon.image': 'Minha imagem',

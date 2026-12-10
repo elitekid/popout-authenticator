@@ -81,6 +81,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Si un lloc web té diversos comptes, el botó al costat del camp del codi us permet triar quin s'emplena.",
   'popup.whatsNew.v107.fillAll': "A la finestra emergent, cada compte que coincideix amb el lloc web pot emplenar el seu codi.",
   'popup.whatsNew.v108.history': "L'«Historial d'actualitzacions» de la configuració ara també mostra les versions 1.0.6 i 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Si assigneu el botó del costat del camp del codi a un sol compte, s'hi introdueix directament el codi d'aquest compte. Els comptes detectats automàticament o suprimits ja no fan aparèixer la finestra de selecció.",
   'popup.group.fold': 'Redueix {name}',
   'popup.group.unfold': 'Desplega {name}',
   'popup.sec.results': 'Resultats',

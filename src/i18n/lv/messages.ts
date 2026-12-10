@@ -81,6 +81,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Ja vietnei ir vairāki konti, ar pogu blakus koda laukam varat izvēlēties, kura kods tiks aizpildīts.",
   'popup.whatsNew.v107.fillAll': "Uznirstošajā logā katrs vietnei atbilstošs konts var aizpildīt savu kodu.",
   'popup.whatsNew.v108.history': "Iestatījumu sadaļā “Atjauninājumu vēsture” tagad redzamas arī versijas 1.0.6 un 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Ja pogu blakus koda laukam piešķirat vienam konkrētam kontam, tā kods tiek ievadīts uzreiz. Automātiski atpazīti vai dzēsti konti vairs neatver konta izvēles logu.",
   'popup.group.fold': 'Sakļaut {name}',
   'popup.group.unfold': 'Izvērst {name}',
   'popup.sec.results': 'Rezultāti',

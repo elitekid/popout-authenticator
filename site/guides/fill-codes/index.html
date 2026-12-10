@@ -74,7 +74,7 @@
         <tr><th scope="row">Popup</th><td data-label="Where you start it">"Fill code" next to the suggested account, or "Fill code on this page" in an account's menu</td><td data-label="Picks the account">You</td></tr>
         <tr><th scope="row">Right-click menu</th><td data-label="Where you start it">Right-click a text field → "Fill 2FA code"</td><td data-label="Picks the account">Popout, from the saved sites</td></tr>
         <tr><th scope="row">Shortcut</th><td data-label="Where you start it"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> (Mac: <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>)</td><td data-label="Picks the account">Popout, from the saved sites</td></tr>
-        <tr><th scope="row">Field button</th><td data-label="Where you start it">"Fill code" button beside the code field</td><td data-label="Picks the account">Popout, from the accounts you turned it on for; you choose if several match</td></tr>
+        <tr><th scope="row">Field button</th><td data-label="Where you start it">"Fill code" button beside the code field</td><td data-label="Picks the account">Popout fills if one eligible account remains. You choose if several remain.</td></tr>
       </tbody>
     </table>
   </div>
@@ -144,10 +144,11 @@
   <p>In Settings → "Copy &amp; fill" → "Fill code on sites", turn on "Recognize known services automatically". This covers GitHub, GitLab, Google, Cloudflare, Dropbox and JetBrains. Popout finds the account by service name. If you use the toolbar popup, Settings opens in a small window for the permission prompt.</p>
   <h3>Turn it off</h3>
   <p>Edit the account, turn off "Show fill button on specified sites", and select "Save". For known services, turn off "Recognize known services automatically". Site access that no other account needs is released.</p>
-  <h3>When several accounts match</h3>
-  <p>If more than one account has the button on for the site, for example two GitHub accounts, selecting the button opens the toolbar popup. It shows "Choose which account to fill in" and only those accounts. Select "Fill code" on the one you want. "Show other accounts", ✕ or a search brings back the full list.</p>
+  <h3>How the button picks an account</h3>
+  <p>Popout first looks for accounts you manually set up to show the button on this site. It considers automatically recognized accounts only if there are no manual matches. It excludes accounts in the trash or already deleted. If one eligible account remains, selecting the button fills its code directly.</p>
+  <p>If several eligible accounts remain, for example two GitHub accounts, selecting the button opens the toolbar popup. It shows "Choose which account to fill in" and only those accounts. Select "Fill code" on the one you want. "Show other accounts", ✕ or a search brings back the full list.</p>
   <p class="ver"><strong>1.0.1</strong> From version 1.0.1, the button sits at the middle of the field and follows it when the page moves it down.</p>
-  <p class="ver"><strong>1.0.7</strong> From version 1.0.7, the button lets you choose when several accounts match, instead of using the one you filled most often.</p>
+  <p class="ver"><strong>1.0.9</strong> Manually configured buttons take priority. When one eligible account remains, the button fills its code directly.</p>
 
   <h2 id="copy">Copy a code instead</h2>
   <p>Select an account in the popup to copy its code. "Copy next code" in the menu copies the following code of a timed account.</p>

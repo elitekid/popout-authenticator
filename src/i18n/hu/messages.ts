@@ -81,6 +81,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Ha egy webhelyhez több fiók tartozik, a kódmező melletti gombbal kiválaszthatja, melyik kódja kerüljön be.",
   'popup.whatsNew.v107.fillAll': "A felugró ablakban minden, a webhelyhez illő fiók kitöltheti a kódját.",
   'popup.whatsNew.v108.history': "A beállítások „Frissítési előzmények” része most már az 1.0.6-os és 1.0.7-es verziót is mutatja.",
+  'popup.whatsNew.v109.directFill': "Ha a kódmező melletti gombot egyetlen fiókhoz rendeli, a gomb rögtön beírja annak a fióknak a kódját. Az automatikusan felismert vagy törölt fiókok miatt többé nem jelenik meg a fiókválasztó.",
   'popup.group.fold': '{name} összecsukása',
   'popup.group.unfold': '{name} kibontása',
   'popup.sec.results': 'Találatok',

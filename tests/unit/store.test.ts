@@ -278,11 +278,16 @@ describe('trash', () => {
     await restoreFromTrash([a.id], now);
     expect(await listTrash()).toHaveLength(0);
 
+    await chrome.storage.local.set({ fieldButtons: { [a.id]: ['127.0.0.1'], other: ['127.0.0.1'] } });
     await moveToTrash([a.id], now);
     expect(await purgeExpiredTrash(now + (TRASH_DAYS - 1) * DAY)).toBe(0);
     expect(await loadAccounts()).toHaveLength(1);
+    // 휴지통에 있는 동안은 복원을 위해 단추 설정을 남긴다.
+    expect((await chrome.storage.local.get('fieldButtons')).fieldButtons[a.id]).toEqual(['127.0.0.1']);
     expect(await purgeExpiredTrash(now + (TRASH_DAYS + 1) * DAY)).toBe(1);
     expect(await loadAccounts()).toHaveLength(0);
+    // 아주 지운 계정의 칸 옆 단추 설정이 남으면 다른 계정 단추가 '고르기'로 바뀐다(1.0.9 고침).
+    expect((await chrome.storage.local.get('fieldButtons')).fieldButtons).toEqual({ other: ['127.0.0.1'] });
   });
 
   it('does not write when nothing has expired', async () => {

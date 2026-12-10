@@ -81,6 +81,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Ako web-lokacija ima više računa, gumb pokraj polja za kôd omogućuje vam da odaberete koji će se unijeti.",
   'popup.whatsNew.v107.fillAll': "U skočnom prozoru svaki račun koji odgovara web-lokaciji može unijeti svoj kôd.",
   'popup.whatsNew.v108.history': "„Povijest ažuriranja” u postavkama sada prikazuje i verzije 1.0.6 i 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Ako gumb pokraj polja za kôd dodijelite samo jednom računu, njegov se kôd unosi odmah. Automatski prepoznati ili izbrisani računi više ne otvaraju prozor za odabir računa.",
   'popup.group.fold': 'Sažmi {name}',
   'popup.group.unfold': 'Proširi {name}',
   'popup.sec.results': 'Rezultati',

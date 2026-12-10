@@ -397,6 +397,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Bir sitede birden fazla hesap varsa, kod alanının yanındaki düğmeyle hangisinin doldurulacağını seçebilirsiniz.",
   'popup.whatsNew.v107.fillAll': "Açılır pencerede siteyle eşleşen her hesap kendi kodunu doldurabilir.",
   'popup.whatsNew.v108.history': "Ayarlardaki “Yenilikler” artık 1.0.6 ve 1.0.7 sürümlerini de gösteriyor.",
+  'popup.whatsNew.v109.directFill': "Kod alanının yanındaki düğmeyi tek bir hesaba atadığınızda, o hesabın kodu doğrudan girilir. Otomatik olarak tanınan veya silinmiş hesaplar artık hesap seçme penceresini açmaz.",
   'accounts.icon': 'Simge',
   'accounts.icon.auto': 'Baş harfler',
   'accounts.icon.image': 'Görselim',

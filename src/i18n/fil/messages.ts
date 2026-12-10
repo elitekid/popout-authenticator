@@ -81,6 +81,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Kung maraming account ang isang site, hinahayaan ka ng button sa tabi ng code field na piliin kung alin ang ipupuno.",
   'popup.whatsNew.v107.fillAll': "Sa popup, bawat account na tugma sa site ay puwedeng magpuno ng code nito.",
   'popup.whatsNew.v108.history': "Ipinapakita na rin ng “History ng update” sa Settings ang 1.0.6 at 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Kapag itinalaga mo ang button sa tabi ng field ng code sa iisang account, direktang ilalagay ang code ng account na iyon. Hindi na lalabas ang pagpili ng account dahil sa mga account na awtomatikong natukoy o nabura na.",
   'popup.group.fold': 'I-collapse ang {name}',
   'popup.group.unfold': 'I-expand ang {name}',
   'popup.sec.results': 'Mga resulta',

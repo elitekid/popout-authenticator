@@ -81,6 +81,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "אם לאתר יש כמה חשבונות, הכפתור שליד שדה הקוד מאפשר לבחור איזה מהם ימולא.",
   'popup.whatsNew.v107.fillAll': "בחלון הקופץ, כל חשבון שמתאים לאתר יכול למלא את הקוד שלו.",
   'popup.whatsNew.v108.history': "„היסטוריית עדכונים” בהגדרות מציגה עכשיו גם את 1.0.6 ו־1.0.7.",
+  'popup.whatsNew.v109.directFill': "כשמשייכים את הכפתור שליד שדה הקוד לחשבון אחד, הקוד של אותו חשבון מוזן מיד. חשבונות שזוהו אוטומטית או נמחקו כבר לא גורמים לחלון בחירת החשבון להיפתח.",
   'popup.group.fold': 'כיווץ {name}',
   'popup.group.unfold': 'הרחבת {name}',
   'popup.sec.results': 'תוצאות',

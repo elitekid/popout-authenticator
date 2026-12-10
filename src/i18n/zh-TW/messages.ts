@@ -81,6 +81,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "同一網站有多個帳戶時，可透過驗證碼欄位旁的按鈕選擇要填入哪一個。",
   'popup.whatsNew.v107.fillAll': "在彈出式視窗中，每個符合網站的帳戶都能填入自己的驗證碼。",
   'popup.whatsNew.v108.history': "設定中的「更新記錄」現在也會列出 1.0.6 和 1.0.7。",
+  'popup.whatsNew.v109.directFill': "如果將驗證碼欄位旁的按鈕指定給單一帳戶，按下後就會直接填入該帳戶的驗證碼。自動辨識或已刪除的帳戶不會再觸發帳戶選擇視窗。",
   'popup.group.fold': '收合 {name}',
   'popup.group.unfold': '展開 {name}',
   'popup.sec.results': '搜尋結果',

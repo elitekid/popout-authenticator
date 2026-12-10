@@ -81,6 +81,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Jei svetainė turi kelias paskyras, mygtukas šalia kodo laukelio leidžia pasirinkti, kurios kodą įrašyti.",
   'popup.whatsNew.v107.fillAll': "Iššokančiajame lange kiekviena svetainę atitinkanti paskyra gali įrašyti savo kodą.",
   'popup.whatsNew.v108.history': "Nustatymų „Naujinių istorija“ dabar rodo ir 1.0.6 bei 1.0.7 versijas.",
+  'popup.whatsNew.v109.directFill': "Priskyrus mygtuką šalia kodo lauko vienai konkrečiai paskyrai, jos kodas įvedamas iš karto. Dėl automatiškai atpažintų ar ištrintų paskyrų paskyros pasirinkimo langas nebeatsidaro.",
   'popup.group.fold': 'Sutraukti: {name}',
   'popup.group.unfold': 'Išskleisti: {name}',
   'popup.sec.results': 'Rezultatai',

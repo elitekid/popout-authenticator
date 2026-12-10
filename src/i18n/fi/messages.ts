@@ -81,6 +81,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Jos sivustolla on useita tilejä, koodikentän vieressä olevalla painikkeella voit valita, minkä tilin koodi täytetään.",
   'popup.whatsNew.v107.fillAll': "Ponnahdusikkunassa jokainen sivustoon sopiva tili voi täyttää koodinsa.",
   'popup.whatsNew.v108.history': "Asetusten ”Päivityshistoria” näyttää nyt myös versiot 1.0.6 ja 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Kun määrität koodikentän vieressä olevan painikkeen yhdelle tilille, painike täyttää kyseisen tilin koodin suoraan. Automaattisesti tunnistetut tai poistetut tilit eivät enää avaa tilin valintaa.",
   'popup.group.fold': 'Tiivistä {name}',
   'popup.group.unfold': 'Laajenna {name}',
   'popup.sec.results': 'Tulokset',

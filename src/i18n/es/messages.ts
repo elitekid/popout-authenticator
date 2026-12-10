@@ -397,6 +397,7 @@ export const messages: Record<string, string> = {
   'popup.whatsNew.v107.choose': "Si un sitio tiene varias cuentas, el botón junto al campo del código le permite elegir cuál introducir.",
   'popup.whatsNew.v107.fillAll': "En la ventana emergente, cada cuenta que coincide con el sitio puede introducir su código.",
   'popup.whatsNew.v108.history': "«Novedades» en la configuración ahora también incluye las versiones 1.0.6 y 1.0.7.",
+  'popup.whatsNew.v109.directFill': "Si asignas el botón junto al campo del código a una sola cuenta, se introduce directamente el código de esa cuenta. Las cuentas detectadas automáticamente o eliminadas ya no abren el selector de cuentas.",
   'accounts.icon': 'Icono',
   'accounts.icon.auto': 'Iniciales',
   'accounts.icon.image': 'Mi imagen',
